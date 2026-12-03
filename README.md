@@ -1,4 +1,4 @@
-# The Commissioner
+# Commissioner
 
 Your fantasy draft helper: players ranked by projected value and the best pick, live.
 

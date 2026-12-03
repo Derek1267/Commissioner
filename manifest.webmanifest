@@ -1,6 +1,6 @@
 {
-  "name": "The Commissioner",
-  "short_name": "The Commissioner",
+  "name": "Commissioner",
+  "short_name": "Commissioner",
   "description": "Your fantasy draft helper: players ranked by projected value and the best pick, live.",
   "start_url": "./",
   "scope": "./",
