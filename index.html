@@ -1,8 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commissioner</title>
 <meta name="description" content="Your fantasy draft helper: players ranked by projected value and the best pick, live.">
 <meta name="theme-color" content="#120c1f">
@@ -24,22 +24,1487 @@
 <meta property="og:image" content="https://derek1267.github.io/Commissioner/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#120c1f;color:#ffffff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
-  main{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;max-width:560px}
-  img{width:128px;height:128px}
-  h1{margin:0;font-size:clamp(36px,8vw,56px);font-weight:800;letter-spacing:-0.02em}
-  p{margin:0;font-size:18px;line-height:1.5;color:#d8d0f5}
-  .soon{display:inline-block;padding:8px 16px;border-radius:999px;background:#7b3fe4;color:#ffffff;font-size:14px;font-weight:700}
+/* Layout: dark brand bar on top; left column = the decision (best pick, your team); right = pick logger + player board. Charts carry the numbers. */
+:root {
+  --brand: #7b3fe4;          /* Pick Six purple */
+  --brand-deep: #1e1036;     /* logo tile */
+  --gold: #f5b400;
+  --bg: #f6f5fa;
+  --surface: #ffffff;
+  --ink: #1a1530;
+  --muted: #5f587a;
+  --line: #e3dfee;
+  --soft: #f1ecfc;
+  --good: #7b3fe4;           /* helps = purple */
+  --good-2: #c4a8f5;
+  --bad: #e06c7f;            /* hurts = rose */
+  --bad-2: #f3c3cb;
+  --zero: #ebe8f2;
+  --posPG: #7b3fe4; --posSG: #a46cf0; --posSF: #4f7be8; --posPF: #2f8fa0; --posC: #f5b400;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #120a22; --surface: #1b1230; --ink: #f1edfa; --muted: #a79fc2; --line: #2f2448; --soft: #271a44;
+    --good: #9a6bf0; --good-2: #4c3480; --bad: #ef8595; --bad-2: #5a2a3a; --zero: #2a2140;
+    --posG: #9a6bf0; --posF: #6f95f0; --posC: #f5b400;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #120a22; --surface: #1b1230; --ink: #f1edfa; --muted: #a79fc2; --line: #2f2448; --soft: #271a44;
+  --good: #9a6bf0; --good-2: #4c3480; --bad: #ef8595; --bad-2: #5a2a3a; --zero: #2a2140;
+  --posG: #9a6bf0; --posF: #6f95f0; --posC: #f5b400;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 14px; font-weight: 600; }
+button:hover { border-color: var(--brand); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-sm { padding: 5px 12px; font-size: 13px; border-radius: 8px; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- top bar ---------- */
+.bar { background: var(--brand-deep); color: #fff; display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: 12px 24px; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo svg { width: 36px; height: 36px; flex: none; }
+.logo b { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.12); color: #fff; white-space: nowrap; }
+.pill.live { background: var(--gold); color: var(--brand-deep); }
+.progress { display: grid; gap: 6px; max-width: 520px; width: 100%; justify-self: center; }
+.progress-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #cfc4ea; }
+.progress-top strong { color: #fff; font-size: 15px; }
+.track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--gold); border-radius: 3px; transition: width .3s; }
+.bar-actions { display: flex; gap: 8px; align-items: center; }
+.bar .btn-ghost { color: #e6dcfb; }
+.bar .btn-ghost:hover { border-color: rgba(255,255,255,.3); }
+.turn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; background: rgba(255,255,255,.1); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.turn.mine { background: var(--gold); color: var(--brand-deep); }
+
+/* ---------- layout ---------- */
+main { display: grid; grid-template-columns: 400px minmax(0,1fr); gap: 20px; padding: 20px 24px 48px; align-items: start; }
+@media (max-width: 980px) { main { grid-template-columns: 1fr; } .bar { grid-template-columns: 1fr; gap: 12px; } .progress { justify-self: stretch; max-width: none; } }
+.col { display: grid; gap: 20px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; min-height: 28px; }
+.sub { font-size: 12px; color: var(--muted); }
+
+/* ---------- pick logger (live drafts) ---------- */
+.logger { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto; gap: 16px; align-items: center; border: 2px solid var(--gold); }
+.logger.mine { border-color: var(--brand); }
+.logger-who { display: grid; gap: 2px; }
+.logger-who b { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.finder { position: relative; }
+.finder input { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--bg); font-size: 15px; }
+.finder input:focus { background: var(--surface); }
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(30,16,54,.18); padding: 6px; z-index: 10; display: grid; gap: 2px; }
+.suggest button { display: grid; grid-template-columns: 26px minmax(0,1fr) 34px auto; gap: 10px; align-items: center; text-align: left; border: 0; border-radius: 8px; padding: 8px 10px; background: transparent; font-weight: 500; }
+.suggest button:hover, .suggest button.on { background: var(--soft); }
+.suggest .empty { padding: 10px; color: var(--muted); font-size: 13px; }
+@media (max-width: 720px) { .logger { grid-template-columns: 1fr; } }
+
+/* ---------- best pick ---------- */
+.hero { border: 2px solid var(--brand); }
+.hero-name { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 2px 0 8px; }
+.meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.pos { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800; color: #fff; flex: none; }
+.pos.PG { background: var(--posPG); } .pos.SG { background: var(--posSG); } .pos.SF { background: var(--posSF); } .pos.PF { background: var(--posPF); } .pos.C { background: var(--posC); color: #1e1036; }
+.elig { display: inline-flex; gap: 2px; flex-wrap: nowrap; }
+td .elig .pos, .meta .elig .pos { width: 24px; }
+.inj { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; margin-left: 6px; border-radius: 5px; font-size: 10px; font-weight: 800; letter-spacing: .03em; vertical-align: 1px; background: var(--bad-2); color: var(--bad); }
+.inj.dtd { background: color-mix(in srgb, var(--gold) 25%, var(--surface)); color: #8a6400; }
+.inj-card { border: 1px solid var(--bad-2); background: color-mix(in srgb, var(--bad-2) 35%, var(--surface)); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; font-size: 13px; }
+.inj-card b { font-size: 14px; }
+.grade { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 24px; border-radius: 7px; font-size: 12px; font-weight: 800; background: var(--soft); color: var(--brand); border: 1px solid var(--line); flex: none; }
+.grade.top { background: var(--brand); color: #fff; border-color: var(--brand); }
+.reasons { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; grid-auto-rows: minmax(24px, auto); min-height: 104px; align-content: start; }
+.reasons li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; font-size: 14px; }
+.reasons .ic { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--soft); color: var(--brand); font-size: 13px; font-weight: 800; }
+.reasons .ic.warn { background: var(--bad-2); color: var(--bad); }
+.hero-actions { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.hero-actions .btn-primary { padding: 12px 16px; font-size: 15px; }
+.odds { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.alts { margin-top: 18px; border-top: 1px solid var(--line); }
+.alt { display: grid; grid-template-columns: 26px 36px minmax(0,1fr) 34px 72px; gap: 10px; align-items: center; height: 60px; border-bottom: 1px solid var(--line); }
+/* names always take exactly two lines: first name (+ team, tags) on top, last name in bold below */
+.ph { --s: 36px; position: relative; flex: none; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; background: var(--soft); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; }
+.ph > span { font-size: calc(var(--s) * .36); font-weight: 700; color: var(--brand); letter-spacing: 0; line-height: 1; }
+.ph img { position: absolute; top: 4%; left: 50%; width: 150%; height: auto; max-width: none; transform: translateX(-50%); opacity: 0; }
+.ph.ok img { opacity: 1; }
+.ph.ok > span { visibility: hidden; }
+.who { display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 10px; align-items: center; min-width: 0; }
+.hn { display: grid; grid-template-rows: 20px 30px; margin: 0 0 4px; }
+.hn .h1 { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.hn .h2 { font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.who-lg { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 14px; align-items: center; min-width: 0; }
+.nm2 { display: grid; grid-template-rows: 16px auto; gap: 1px; min-width: 0; cursor: pointer; }
+.nm2 .n1 { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nm2 .n1 .inj, .nm2 .n1 .ourpick { margin-left: 2px; height: 16px; }
+.nm2 .n2 { font-size: 14px; line-height: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.nm2:hover .n2 { color: var(--brand); }
+.alt:last-child { border-bottom: 0; }
+.alt .nm { font-weight: 600; line-height: 1.25; cursor: pointer; overflow-wrap: anywhere; hyphens: auto; }
+.alt .nm:hover { color: var(--brand); }
+
+/* ---------- charts ---------- */
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font); }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); align-items: center; flex-wrap: wrap; min-height: 20px; }
+.legend.off { visibility: hidden; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.stack { display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: var(--zero); }
+.stack i { display: block; height: 100%; }
+.stack-legend { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 16px; margin-top: 12px; font-size: 13px; }
+.stack-legend span { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; }
+.stack-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.stack-legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.stack-legend .neg b { color: var(--bad); }
+.fpbar { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 10px; align-items: center; width: 220px; }
+.fpbar div { height: 10px; border-radius: 5px; background: var(--zero); overflow: hidden; }
+.fpbar div i { display: block; height: 100%; background: var(--brand); border-radius: 5px; }
+.fpbar b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- team ---------- */
+.roster { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.slot { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; height: 56px; padding: 6px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
+.slot .lbl { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 16px; padding: 0 5px; border-radius: 4px; background: var(--zero); color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .03em; }
+.slot.empty .n2 { color: var(--muted); font-weight: 500; }
+.empty-note { color: var(--muted); font-size: 13px; padding: 18px; text-align: center; background: var(--bg); border-radius: 12px; border: 1px dashed var(--line); }
+.big-num { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.big-num b { font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* ---------- board ---------- */
+.tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 9px; font-size: 13px; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--brand); box-shadow: 0 1px 2px rgba(30,16,54,.12); }
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.tools input[type=search] { flex: 1; min-width: 160px; height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--surface); }
+.tools select { height: 38px; width: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--surface); }
+.view { min-height: 720px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; height: 38px; }
+.seg button { border: 0; border-radius: 0; padding: 0 14px; background: var(--surface); font-size: 13px; min-width: 64px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 920px; table-layout: fixed; }
+.star { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--brand); color: #fff; vertical-align: middle; }
+.star svg { width: 14px; height: 14px; display: block; }
+.star.sm { width: 18px; height: 18px; border-radius: 5px; margin: 0 2px; }
+.star.sm svg { width: 11px; height: 11px; }
+#tbody tr:not(.more-row) td { height: 60px; }
+th { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; text-align: left; padding: 0 8px 10px; white-space: nowrap; }
+td { padding: 9px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+th.c, td.c { text-align: center; }
+th.r, td.r { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--soft); }
+tr.rec td { background: var(--soft); }
+tr.rec td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
+.pl { display: grid; gap: 1px; }
+.pl b { font-weight: 600; line-height: 1.25; }
+.strip, .strip-head { display: grid; grid-template-columns: repeat(9, 22px); gap: 3px; }
+.strip i { width: 22px; height: 22px; border-radius: 5px; display: block; }
+.strip.mini { grid-template-columns: repeat(9, 9px); gap: 2px; }
+.strip.mini i { width: 9px; height: 18px; border-radius: 3px; }
+.strip-head span { width: 22px; text-align: center; font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 0; text-transform: none; }
+.strip-head span.off, .strip i.off { opacity: .25; }
+.dot { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.ourpick { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; margin-left: 6px; border-radius: 5px; background: var(--brand); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
+.board-note { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
+.more-row td { text-align: center; color: var(--muted); font-size: 13px; cursor: default; }
+.more-row:hover td { background: transparent; }
+
+.dboard { display: grid; gap: 4px; overflow-x: auto; }
+.dboard .h { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; padding-bottom: 4px; }
+.dboard .h.me { color: var(--brand); }
+.dboard .rn { font-size: 11px; font-weight: 700; color: var(--muted); display: grid; place-items: center; }
+.cell { height: 58px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); padding: 4px 8px; font-size: 11px; line-height: 15px; display: grid; align-content: center; white-space: nowrap; overflow: hidden; }
+.cell b { font-weight: 700; font-size: 12px; display: block; }
+.cell .f { color: var(--muted); }
+.cell.PG { background: color-mix(in srgb, var(--posPG) 16%, var(--surface)); border-color: color-mix(in srgb, var(--posPG) 40%, var(--line)); }
+.cell.SG { background: color-mix(in srgb, var(--posSG) 16%, var(--surface)); border-color: color-mix(in srgb, var(--posSG) 40%, var(--line)); }
+.cell.SF { background: color-mix(in srgb, var(--posSF) 16%, var(--surface)); border-color: color-mix(in srgb, var(--posSF) 40%, var(--line)); }
+.cell.PF { background: color-mix(in srgb, var(--posPF) 16%, var(--surface)); border-color: color-mix(in srgb, var(--posPF) 40%, var(--line)); }
+.cell.C { background: color-mix(in srgb, var(--posC) 22%, var(--surface)); border-color: color-mix(in srgb, var(--posC) 50%, var(--line)); }
+.cell.me { outline: 2px solid var(--brand); outline-offset: -1px; }
+.cell.now { border: 2px dashed var(--gold); background: var(--surface); }
+
+/* ---------- drawer + modals ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(18,10,34,.45); display: none; z-index: 20; }
+.scrim.open { display: block; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--surface); z-index: 21; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 24px; display: grid; gap: 20px; align-content: start; border-left: 1px solid var(--line); }
+.drawer.open { transform: none; }
+.drawer-top { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+.close { width: 36px; height: 36px; padding: 0; border-radius: 10px; font-size: 18px; line-height: 1; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--brand); }
+.badge.warn { background: var(--bad-2); color: var(--bad); }
+.badge.gold { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); color: #8a6400; }
+:root[data-theme="dark"] .badge.gold { color: var(--gold); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge.gold { color: var(--gold); } }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
+.tile span { font-size: 11px; font-weight: 700; color: var(--muted); }
+.tile b { font-size: 18px; font-weight: 700; }
+.tile em { font-style: normal; font-size: 11px; font-weight: 600; }
+.tile em.up { color: var(--good); } .tile em.down { color: var(--bad); } .tile em.flat { color: var(--muted); }
+.meter { height: 8px; border-radius: 4px; background: var(--zero); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--brand); }
+.section { display: grid; gap: 10px; }
+.modal { position: fixed; z-index: 22; inset: 0; display: none; place-items: center; padding: 16px; }
+.modal.open { display: grid; }
+.modal-box { background: var(--surface); border-radius: 18px; width: min(680px, 100%); max-height: calc(100% - 32px); overflow-y: auto; padding: 24px; display: grid; gap: 20px; border: 1px solid var(--line); }
+.modal-box h3 { font-size: 20px; font-weight: 800; }
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 560px) { .cat-grid, .tiles { grid-template-columns: repeat(2, 1fr); } }
+.cat { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
+.cat b { font-size: 14px; }
+.cat span { font-size: 12px; color: var(--muted); }
+.field { display: grid; gap: 8px; }
+.field > .lbl { font-weight: 700; font-size: 14px; }
+.field .hint { font-size: 12px; color: var(--muted); margin: 0; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+@media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+.choice { display: grid; gap: 4px; text-align: left; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 400; align-content: start; }
+.choice b { font-size: 15px; font-weight: 700; }
+.choice span { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.choice[aria-pressed="true"] { border-color: var(--brand); background: var(--soft); box-shadow: inset 0 0 0 1px var(--brand); }
+.choice[aria-pressed="true"] b { color: var(--brand); }
+.stepper { display: inline-grid; grid-template-columns: 38px 56px 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; width: max-content; }
+.stepper button { border: 0; border-radius: 0; padding: 0; background: var(--bg); }
+.stepper output { display: grid; place-items: center; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; }
+.chip.punt[aria-pressed="true"] { background: var(--bad-2); border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+.chip.pick[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.format-opts { min-height: 300px; display: grid; align-content: start; gap: 20px; padding: 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.format-opts .none { color: var(--muted); font-size: 13px; margin: 0; }
+.weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.weights label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.weights input { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--surface); font-variant-numeric: tabular-nums; width: 100%; }
+.weights input.preset { color: var(--muted); }
+details summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+.slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+.slots-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.danger { color: var(--bad); }
+.note { font-size: 13px; color: var(--muted); }
+.note.warn { color: var(--bad); }
+.loading { color: var(--muted); padding: 24px 0; }
+.score-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.sim-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.sim-block { display: grid; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line); }
+.sim-head b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.sim-empty { display: grid; gap: 12px; justify-items: start; max-width: 520px; padding: 24px 0; }
+.sim-empty h3 { font-size: 20px; font-weight: 800; }
+.sim-empty p { margin: 0; color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
+.kpi b { font-size: 26px; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.weeks { display: grid; grid-template-columns: repeat(19, minmax(0,1fr)); gap: 4px; }
+.weeks i { height: 30px; border-radius: 6px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: var(--zero); }
+.weeks i.w { background: var(--brand); } .weeks i.l { background: var(--bad); } .weeks i.t { color: var(--muted); }
+.catwin { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 24px; }
+.cw { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 10px; align-items: center; font-size: 13px; }
+.cw.wide { grid-template-columns: 170px minmax(0,1fr) 56px; }
+.cw span { font-weight: 700; }
+.cw div { height: 10px; border-radius: 5px; background: var(--zero); overflow: hidden; }
+.cw div i { display: block; height: 100%; border-radius: 5px; background: var(--brand); }
+.cw b { text-align: right; }
+.cw.off { opacity: .4; }
+table.standings { min-width: 0; }
+@media (max-width: 720px) { .catwin, .kpis { grid-template-columns: 1fr; } .weeks { grid-template-columns: repeat(10, minmax(0,1fr)); } }
+@media (prefers-reduced-motion: reduce) { .drawer, .track i { transition: none; } }
 </style>
 </head>
 <body>
+<header class="bar">
+  <div class="logo">
+    <svg viewBox="0 0 64 64" role="img" aria-label="Commissioner logo"><rect width="64" height="64" rx="14" fill="#1e1036" stroke="rgba(255,255,255,.18)"/><rect x="16" y="14" width="32" height="40" rx="5" fill="#7b3fe4"/><rect x="25" y="10" width="14" height="8" rx="3" fill="#f5b400"/><rect x="20.5" y="23" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="20.5" y="31.5" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="20.5" y="40" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="28.5" y="23" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="28.5" y="40" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="36.5" y="23" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="36.5" y="31.5" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="36.5" y="40" width="7" height="7" rx="1.5" fill="#1e1036"/><rect x="28.5" y="31.5" width="7" height="7" rx="1.5" fill="#f5b400"/><path d="M30.3 35.1 l1.6 1.6 l2.9 -3.1" fill="none" stroke="#1e1036" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Commissioner</b>
+    <span class="pill" id="leaguePill">NBA</span>
+    <span class="pill" id="modePill">Practice</span>
+  </div>
+  <div class="progress" aria-live="polite">
+    <div class="progress-top"><span id="pickLabel">Loading…</span><span id="pickCount"></span></div>
+    <div class="track"><i id="pickBar" style="width:0%"></i></div>
+  </div>
+  <div class="bar-actions">
+    <span class="turn" id="turn">–</span>
+    <button class="btn-primary" id="btnSim" type="button">Skip to my turn</button>
+    <button class="btn-ghost" id="btnUndo" type="button">Undo</button>
+    <button class="btn-ghost" id="btnHelp" type="button">How it works</button>
+    <button class="btn-ghost" id="btnSettings" type="button">League setup</button>
+  </div>
+</header>
+
 <main>
-  <img src="logo.svg" alt="Commissioner logo" width="128" height="128">
-  <h1>Commissioner</h1>
-  <p>Your fantasy draft helper: players ranked by projected value and the best pick, live.</p>
-  <span class="soon">Coming soon</span>
+  <div class="col">
+    <section class="card hero" id="hero" aria-live="polite"><p class="loading">Loading players…</p></section>
+    <section class="card" id="team"></section>
+  </div>
+  <div class="col">
+    <section class="card logger" id="logger" hidden>
+      <div class="logger-who"><span class="sub" id="loggerSub">On the clock</span><b id="loggerWho">Team 1</b></div>
+      <div class="finder">
+        <input type="text" id="finder" autocomplete="off" placeholder="Type a name to log the pick" aria-label="Log a pick" aria-autocomplete="list" aria-controls="suggest">
+        <div class="suggest" id="suggest" role="listbox" hidden></div>
+      </div>
+      <button type="button" class="btn-sm" id="loggerUndo">Undo last pick</button>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tabPlayers" aria-selected="true">Players</button>
+          <button type="button" role="tab" id="tabBoard" aria-selected="false">Draft board</button>
+          <button type="button" role="tab" id="tabSeason" aria-selected="false">Season</button>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="viewPlayers" class="view">
+        <p class="board-note" id="boardNote"></p>
+        <div class="tools">
+          <input type="search" id="search" placeholder="Search players" aria-label="Search players">
+          <div class="seg" id="posSeg" role="group" aria-label="Position"></div>
+          <select id="sortBy" aria-label="Sort players"></select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr id="thead"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table></div>
+      </div>
+      <div id="viewBoard" class="view" hidden><div class="dboard" id="dboard"></div></div>
+      <div id="viewSeason" class="view" hidden></div>
+    </section>
+  </div>
 </main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Player details" aria-hidden="true"></aside>
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-box" id="helpBox"></div>
+</div>
+
+<div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal-box">
+    <div class="drawer-top"><div><h3 id="setTitle">Set up your draft</h3><p class="note" style="margin:6px 0 0">Rankings change a lot with your league's format, so start here.</p></div><button class="close" type="button" data-close aria-label="Close" id="setClose">×</button></div>
+
+    <div class="field">
+      <span class="lbl">1. How does your league score?</span>
+      <div class="choices" id="formatChoices"></div>
+    </div>
+
+    <div class="format-opts" id="formatOpts">
+    <p class="none" id="optsNone"></p>
+    <div class="field" id="rotoField">
+      <span class="lbl">Does your roto league count turnovers?</span>
+      <div class="seg" id="rotoTovSeg" role="group" aria-label="Turnovers in roto"><button type="button" data-tov="1">Yes, 9 categories</button><button type="button" data-tov="0">No, 8 categories</button></div>
+    </div>
+
+    <div class="field" id="pointsField">
+      <span class="lbl">Which scoring does your league use?</span>
+      <div class="chips" id="presetChips"></div>
+      <p class="hint" id="presetHint"></p>
+      <div class="weights" id="weights"></div>
+    </div>
+
+    <div class="field" id="puntField">
+      <span class="lbl">Punt categories <span class="sub" style="font-weight:400">(optional)</span></span>
+      <p class="hint">Tap up to three categories to ignore on purpose. Rankings then favor players who are strong everywhere else.</p>
+      <div class="chips" id="puntChips"></div>
+    </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">2. How are you using Commissioner?</span>
+      <div class="choices" id="draftModeChoices">
+        <button type="button" class="choice" data-live="1"><b>Live draft</b><span>You're drafting right now. Log each pick as it happens and get advice for yours.</span></button>
+        <button type="button" class="choice" data-live="0"><b>Practice</b><span>The computer drafts for the other teams so you can try strategies.</span></button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="field"><span class="lbl">Teams in league</span><div class="stepper" data-step="teams"><button type="button" data-d="-1" aria-label="Fewer teams">−</button><output id="vTeams"></output><button type="button" data-d="1" aria-label="More teams">+</button></div></div>
+      <div class="field"><span class="lbl">Your draft spot</span><div class="stepper" data-step="slot"><button type="button" data-d="-1" aria-label="Earlier pick">−</button><output id="vSlot"></output><button type="button" data-d="1" aria-label="Later pick">+</button></div></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">How much should recent games count?</span>
+      <div class="seg" id="recentSeg" role="group" aria-label="Recent form weight">
+        <button type="button" data-recent="less">Less</button><button type="button" data-recent="normal">Normal</button><button type="button" data-recent="more">More</button>
+      </div>
+      <p class="hint">Normal blends this season, the last 10 games and last season.</p>
+    </div>
+
+    <details>
+      <summary>Roster spots</summary>
+      <div class="slots-grid" id="slotsGrid"></div>
+    </details>
+
+    <div class="modal-foot">
+      <button type="button" class="danger" id="btnRestart">Clear all picks</button>
+      <span class="note" id="applyNote"></span>
+      <button type="button" class="btn-primary" id="btnApply">Start draft</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ======================================================================
+   Formats, categories and scoring presets
+   ====================================================================== */
+const CATS = [
+  { k:"fg",  label:"FG%", name:"Field goal %",  pct:["fgm","fga"], tip:"Share of shots made, weighted by how many shots he takes." },
+  { k:"ft",  label:"FT%", name:"Free throw %",  pct:["ftm","fta"], tip:"Share of free throws made, weighted by attempts." },
+  { k:"tpm", label:"3PM", name:"Threes made",   tip:"Three-pointers made." },
+  { k:"pts", label:"PTS", name:"Points",        tip:"Points scored." },
+  { k:"reb", label:"REB", name:"Rebounds",      tip:"Offensive plus defensive rebounds." },
+  { k:"ast", label:"AST", name:"Assists",       tip:"Passes that lead to a basket." },
+  { k:"stl", label:"STL", name:"Steals",        tip:"Takeaways on defense." },
+  { k:"blk", label:"BLK", name:"Blocks",        tip:"Blocked shots." },
+  { k:"tov", label:"TO",  name:"Turnovers",     tip:"Lost possessions. Fewer is better.", neg:true },
+];
+const FORMATS = {
+  h2h9:   { label:"9-cat head-to-head", short:"9-cat", cats:true, h2h:true,  desc:"Each week, win more of nine stat categories than your opponent." },
+  h2h8:   { label:"8-cat head-to-head", short:"8-cat", cats:true, h2h:true,  desc:"Same as 9-cat, but turnovers don't count. Ball-dominant stars move up." },
+  roto:   { label:"Rotisserie (roto)",  short:"Roto",  cats:true, h2h:false, desc:"Season totals in each category are ranked against every team. Games played matter most here." },
+  points: { label:"Points",             short:"Points", cats:false,          desc:"Every stat is worth points, and the highest total wins. Balance doesn't matter, only the total." },
+};
+const STATS = [
+  ["pts","Points"],["tpm","3PM"],["fgm","FGM"],["fga","FGA"],["ftm","FTM"],["fta","FTA"],
+  ["reb","Rebound"],["ast","Assist"],["stl","Steal"],["blk","Block"],["tov","Turnover"],["dd","Double-double"],["td","Triple-double"],
+];
+const ZERO_W = Object.fromEntries(STATS.map(([k]) => [k, 0]));
+const PRESETS = {
+  espn:  { label:"ESPN default", w:{ ...ZERO_W, pts:1, tpm:1, fgm:2, fga:-1, ftm:1, fta:-1, reb:1, ast:2, stl:4, blk:4, tov:-2 },
+           hint:"ESPN's default points scoring. Missed shots cost a point, so efficient scorers gain." },
+  yahoo: { label:"Yahoo / NBA standard", w:{ ...ZERO_W, pts:1, reb:1.2, ast:1.5, stl:3, blk:3, tov:-1 },
+           hint:"Yahoo's standard points scoring, also the NBA's official fantasy scoring." },
+  high:  { label:"Yahoo High Score", w:{ ...ZERO_W, pts:1, reb:1, ast:2, stl:3, blk:3 }, best:true,
+           hint:"Only each starter's best game of the week counts, so players with big nights are worth more. No penalty for turnovers." },
+  custom:{ label:"Custom", w:{ ...ZERO_W, pts:1, reb:1.2, ast:1.5, stl:3, blk:3, tov:-1 },
+           hint:"On Sleeper, Fantrax or a custom league? Copy your league's point values into the boxes below." },
+};
+const RAW = ["fgm","fga","ftm","fta","tpm","pts","reb","ast","stl","blk","tov"];
+const POS = ["PG","SG","SF","PF","C"];
+const POS_NAME = { PG:"Point guard", SG:"Shooting guard", SF:"Small forward", PF:"Power forward", C:"Center" };
+const POS_PLURAL = { PG:"Point guards", SG:"Shooting guards", SF:"Small forwards", PF:"Power forwards", C:"Centers" };
+const SLOT_DEFS = [ { label:"PG", accepts:["PG"] }, { label:"SG", accepts:["SG"] }, { label:"SF", accepts:["SF"] }, { label:"PF", accepts:["PF"] }, { label:"C", accepts:["C"] },
+  { label:"G", accepts:["PG","SG"] }, { label:"F", accepts:["SF","PF"] }, { label:"UTIL", accepts:["PG","SG","SF","PF","C"] } ];
+const SLOT_NAME = { PG:"Point guard", SG:"Shooting guard", SF:"Small forward", PF:"Power forward", C:"Center", G:"Guard (PG/SG)", F:"Forward (SF/PF)", UTIL:"Utility (any)" };
+const DEFAULTS = { format:"h2h9", rotoTov:true, preset:"espn", custom:{ ...PRESETS.custom.w }, live:true, teams:10, slot:4, punts:[], recent:"normal", slots:{ PG:1, SG:1, SF:1, PF:1, C:1, G:1, F:1, UTIL:3 }, bench:3 };
+const RECENT_W = { less:{ s:.55, r:.05, l:.40 }, normal:{ s:.55, r:.20, l:.25 }, more:{ s:.45, r:.40, l:.15 } };
+const STORE = "commissioner-nba-v3";
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const r1 = x => Math.round(x*10)/10;
+const clone = x => JSON.parse(JSON.stringify(x));
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(rand){ let u = 0, v = 0; while(!u) u = rand(); while(!v) v = rand(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); }
+function erf(x){ const s = Math.sign(x); x = Math.abs(x); const t = 1/(1+0.3275911*x);
+  return s*(1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x)); }
+const Phi = z => 0.5*(1+erf(z/Math.SQRT2));
+const adpSd = adp => 1.5 + 0.12*adp;
+function survive(adp, from, to){
+  if (to <= from) return 1;
+  const sd = adpSd(adp), a = 1 - Phi((from - .5 - adp)/sd), b = 1 - Phi((to - .5 - adp)/sd);
+  return a < 1e-9 ? 0 : Math.max(0, Math.min(1, b/a));
+}
+const mean = a => a.reduce((x,y)=>x+y,0) / (a.length||1);
+const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x=>(x-m)**2))) || 1; };
+const statObj = arr => { const o = {}; RAW.forEach((k,i) => o[k] = arr[i]); return o; };
+
+/* ======================================================================
+   State
+   ====================================================================== */
+let DATA = null, P = [], POOL = null;
+let S = loadState();
+const ui = { pos:"ALL", q:"", sort:"value", view:"players", limit:60, open:null, sug:0 };
+
+function loadState(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STORE)); } catch(e){}
+  if (!s || !s.settings) s = { settings: clone(DEFAULTS), picks: [], setupDone: false };
+  s.settings = { ...clone(DEFAULTS), ...s.settings };
+  return s;
+}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e){} }
+const set = () => S.settings;
+const fmt = () => FORMATS[set().format];
+const isCats = () => fmt().cats;
+const weightsNow = () => set().preset === "custom" ? set().custom : PRESETS[set().preset].w;
+/* categories that count in this league, before punts */
+function leagueCats(){
+  const f = set().format;
+  if (f === "h2h8" || (f === "roto" && !set().rotoTov)) return CATS.filter(c => c.k !== "tov");
+  return CATS;
+}
+const puntsOn = () => isCats() && fmt().h2h ? set().punts : [];
+const activeCats = () => leagueCats().filter(c => !puntsOn().includes(c.k));
+const catOff = k => !isCats() ? false : !activeCats().some(c => c.k === k);
+
+/* ======================================================================
+   Valuation
+   ====================================================================== */
+function project(p){
+  const w = { ...RECENT_W[set().recent] };
+  if (!p.l) { w.s += w.l; w.l = 0; }
+  else { const trust = Math.min(1, p.gp/12); const move = (1-trust)*(w.s + w.r); w.s *= trust; w.r *= trust; w.l += move; }
+  const out = {};
+  RAW.forEach((k,i) => out[k] = w.s*p.s[i] + w.r*p.r[i] + (p.l ? w.l*p.l[i] : 0));
+  return out;
+}
+function rawCat(c, s, pool){
+  if (c.k === "fg") return s.fgm - pool.fgPct*s.fga;
+  if (c.k === "ft") return s.ftm - pool.ftPct*s.fta;
+  return s[c.k];
+}
+function zOf(s, pool){
+  const z = {};
+  for (const c of CATS){ const v = (rawCat(c, s, pool) - pool.m[c.k]) / pool.sd[c.k]; z[c.k] = c.neg ? -v : v; }
+  return z;
+}
+/* z-scores against the pool of players who will actually get drafted (two passes to settle the pool) */
+function buildPool(players, size){
+  const pool = {};
+  let members = players;
+  for (let pass=0; pass<2; pass++){
+    const ps = members.map(p => p.proj);
+    pool.fgPct = ps.reduce((a,s)=>a+s.fgm,0) / ps.reduce((a,s)=>a+s.fga,0);
+    pool.ftPct = ps.reduce((a,s)=>a+s.ftm,0) / ps.reduce((a,s)=>a+s.fta,0);
+    pool.m = {}; pool.sd = {};
+    for (const c of CATS){ const vals = ps.map(s => rawCat(c, s, pool)); pool.m[c.k] = mean(vals); pool.sd[c.k] = sd(vals); }
+    players.forEach(p => { p.z = zOf(p.proj, pool); p.zsum = CATS.reduce((a,c)=>a+p.z[c.k],0); });
+    members = [...players].sort((a,b)=>b.zsum-a.zsum).slice(0, size);
+  }
+  return pool;
+}
+/* fantasy points for one stat line; dd/td are per-game rates (0-1) */
+function fpOf(s, dd = 0, td = 0){
+  const w = weightsNow();
+  let v = dd*w.dd + td*w.td;
+  RAW.forEach(k => v += (w[k]||0) * s[k]);
+  return v;
+}
+function gameDD(s){ const n = [s.pts, s.reb, s.ast, s.stl, s.blk].filter(x => x >= 10).length; return [n >= 2 ? 1 : 0, n >= 3 ? 1 : 0]; }
+
+/* points-league breakdown: where a player's fantasy points come from */
+const PARTS = [
+  { k:"pts", label:"Scoring", keys:["pts"], color:"#7b3fe4" },
+  { k:"reb", label:"Rebounds", keys:["reb"], color:"#4f7be8" },
+  { k:"ast", label:"Assists", keys:["ast"], color:"#b794f6" },
+  { k:"def", label:"Steals + blocks", keys:["stl","blk"], color:"#f5b400" },
+  { k:"tpm", label:"Threes", keys:["tpm"], color:"#2bb5a0" },
+  { k:"shoot", label:"Shooting", keys:["fgm","fga","ftm","fta"], color:"#8f86a8" },
+  { k:"bonus", label:"Double-doubles", keys:[], color:"#e88fc7" },
+  { k:"tov", label:"Turnovers", keys:["tov"], color:"#e06c7f" },
+];
+function breakdown(p){
+  const w = weightsNow(), s = p.proj, out = {};
+  for (const part of PARTS){
+    out[part.k] = part.k === "bonus" ? p.dd*w.dd + p.td*w.td : part.keys.reduce((a,k)=>a + (w[k]||0)*s[k], 0);
+  }
+  return out;
+}
+
+function prepare(){
+  const st = set();
+  const size = st.teams * (Object.values(st.slots).reduce((a,b)=>a+b,0) + st.bench);
+  P = DATA.players.map((d,i) => {
+    const p = { id:i, espn:d.id, name:d.name, team:d.team, pos:d.pos, elig:d.elig || [d.pos], gp:d.gp, tgp:d.tgp, min:d.min, s:d.s, r:d.r, l:d.l, lgp:d.lgp, log:d.log, inj:d.inj, outDays:d.outDays||0 };
+    p.proj = project(p);
+    // how often he tends to play: this season's share of games, blended with last season's when we have it
+    const thisSeason = Math.min(1, Math.max(.1, (p.gp + 2*.85) / (p.tgp + 2)));
+    const wThis = Math.min(.65, p.tgp/30);   // this season counts for more as games pile up
+    p.health = p.l ? (1-wThis)*Math.min(1, p.lgp/82) + wThis*thisSeason : thisSeason;
+    p.outGames = gamesOut(p);                                              // games he's expected to miss from today's injury report
+    const left = Math.max(10, 82 - p.tgp);
+    p.avail = Math.max(0, p.health * (1 - Math.min(1, p.outGames / left)));
+    p.history = injuryHistory(p);
+    const dds = d.log.map(g => gameDD(statObj(g.slice(1))));
+    p.dd = mean(dds.map(x=>x[0])); p.td = mean(dds.map(x=>x[1]));
+    return p;
+  });
+  POOL = buildPool(P, size);
+  const cats = activeCats(), f = st.format, best = !isCats() && st.preset === "high";
+  const sumC = z => cats.reduce((a,c)=>a+z[c.k],0);
+  for (const p of P){
+    p.fpg = fpOf(p.proj, p.dd, p.td);
+    p.catValue = sumC(p.z);
+    const gameFp = p.log.map(g => { const s = statObj(g.slice(1)), [a,b] = gameDD(s); return fpOf(s, a, b); });
+    p.fpSwing = sd(gameFp);
+    if (isCats()){
+      // head-to-head: missed games hurt; roto: season totals, so missed games count fully
+      const gamesFactor = fmt().h2h ? 0.2 + 0.8*p.avail : p.avail;
+      p.value = p.catValue >= 0 ? p.catValue * gamesFactor : p.catValue;
+    } else if (best){
+      // only the best game of each week counts: reward ceiling, but he has to play
+      p.value = (p.fpg + 0.9*p.fpSwing) * (0.3 + 0.7*p.avail);
+    } else {
+      p.value = p.fpg * 82 * p.avail;
+    }
+    const zS = zOf(statObj(p.s), POOL), zR = zOf(statObj(p.r), POOL);
+    const fpS = fpOf(statObj(p.s)), fpR = fpOf(statObj(p.r));
+    p.trend = isCats() ? sumC(zR) - sumC(zS) : (fpR - fpS) / Math.max(1, Math.abs(fpS));
+    p.yoy = p.l ? (isCats() ? sumC(zS) - sumC(zOf(statObj(p.l), POOL)) : (fpS - fpOf(statObj(p.l))) / Math.max(1, Math.abs(fpOf(statObj(p.l))))) : null;
+    p.games = isCats() ? p.log.map(g => sumC(zOf(statObj(g.slice(1)), POOL))) : gameFp;
+    p.swing = sd(p.games) / (Math.abs(mean(p.games)) + (isCats() ? 3 : 10));
+  }
+  // grades from draft value (value above a replacement player at the same position); A+ = first-round value
+  const T = st.teams, rep0 = replacement(P, null);
+  P.forEach(p => p.draftValue = p.value - rep0[p.pos]);
+  const order = [...P].sort((a,b)=>b.draftValue-a.draftValue);
+  order.forEach((p,i) => { p.rank = i+1; p.grade = i < T ? "A+" : i < 2*T ? "A" : i < 4*T ? "B+" : i < 6*T ? "B" : i < 9*T ? "C+" : i < 13*T ? "C" : "D"; });
+  const sw = P.map(p=>p.swing).sort((a,b)=>a-b), q = f => sw[Math.floor(f*(sw.length-1))];
+  P.forEach(p => p.steady = p.swing <= q(.35) ? "steady" : p.swing >= q(.75) ? "streaky" : null);
+  // no public ADP for this format: rank by draft value with some market noise
+  const rand = mulberry32(4242);
+  P.map(p => ({ p, v: p.draftValue * (1 + gauss(rand)*0.1) })).sort((a,b)=>b.v-a.v)
+   .forEach((o,i) => o.p.adp = Math.max(1, r1(i + 1 + gauss(rand)*1.2)));
+}
+const unit = () => isCats() ? 1 : (set().preset === "high" ? 6 : 300);
+
+/* ======================================================================
+   Roster math
+   ====================================================================== */
+function starterSlots(){ const out = []; for (const d of SLOT_DEFS) for (let i=0;i<(set().slots[d.label]||0);i++) out.push(d); return out; }
+const rosterSize = () => starterSlots().length + set().bench;
+function assignStarters(players, slots){
+  const owner = new Array(slots.length).fill(-1), sorted = [...players].sort((a,b)=>b.value-a.value);
+  function tryA(i, seen){
+    for (let s=0; s<slots.length; s++){
+      if (seen[s] || !slots[s].accepts.some(a => sorted[i].elig.includes(a))) continue;
+      seen[s] = true;
+      if (owner[s] < 0 || tryA(owner[s], seen)){ owner[s] = i; return true; }
+    }
+    return false;
+  }
+  let count = 0;
+  for (let i=0;i<sorted.length;i++) if (tryA(i, new Array(slots.length).fill(false))) count++;
+  return { count, bySlot: owner.map(i => i<0 ? null : sorted[i]) };
+}
+/* Replacement level: who would still be left once every roster is full.
+   Position slots (G, F, C) must be filled at their position; UTIL and bench spots go to the best player left at any position. */
+function replacement(avail, draftedByPos){
+  const T = set().teams, drafted = draftedByPos || {};
+  const draftedTotal = Object.values(drafted).reduce((a,b)=>a+b,0);
+  const picksLeft = Math.max(0, T*rosterSize() - draftedTotal);
+  const chosen = new Set(), rep = {};
+  let dedicated = 0;
+  // fill the scarcest position slots first, from anyone eligible there
+  const order = [...POS].sort((a,b) => avail.filter(p=>p.elig.includes(a)).length - avail.filter(p=>p.elig.includes(b)).length);
+  for (const pos of order){
+    const need = Math.max(0, T*(set().slots[pos]||0) - (drafted[pos]||0));
+    dedicated += need;
+    avail.filter(p=>p.elig.includes(pos) && !chosen.has(p.id)).sort((a,b)=>b.value-a.value).slice(0, need).forEach(p => chosen.add(p.id));
+  }
+  avail.filter(p=>!chosen.has(p.id)).sort((a,b)=>b.value-a.value).slice(0, Math.max(0, picksLeft - dedicated)).forEach(p => chosen.add(p.id));
+  for (const pos of POS){
+    const left = avail.filter(p=>p.pos===pos && !chosen.has(p.id)).sort((a,b)=>b.value-a.value);
+    const all = avail.filter(p=>p.pos===pos).sort((a,b)=>b.value-a.value);
+    rep[pos] = left.length ? left[0].value : all.length ? all[all.length-1].value : 0;
+  }
+  return rep;
+}
+const totalPicks = () => set().teams * rosterSize();
+const me = () => set().slot - 1;
+const teamFor = p => { const T = set().teams, r = Math.floor(p/T), i = p%T; return r%2===0 ? i : T-1-i; };
+const teamName = t => t === me() ? "You" : `Team ${t+1}`;
+function nextPickOf(team, from){ for (let p=from; p<totalPicks(); p++) if (teamFor(p)===team) return p; return null; }
+function picksLeftFor(team, from){ let n=0; for (let p=from; p<totalPicks(); p++) if (teamFor(p)===team) n++; return n; }
+const fmtPick = p => `Round ${Math.floor(p/set().teams)+1}, pick ${p%set().teams+1}`;
+const byId = id => P[id];
+const rosterOf = team => S.picks.filter(k=>k.team===team).map(k=>byId(k.id));
+function teamProfile(team){ const z = {}; CATS.forEach(c => z[c.k] = 0); rosterOf(team).forEach(p => CATS.forEach(c => z[c.k] += p.z[c.k])); return z; }
+function leagueAvgProfile(){
+  const T = set().teams, z = {}; CATS.forEach(c => z[c.k] = 0);
+  for (let t=0;t<T;t++){ const tp = teamProfile(t); CATS.forEach(c => z[c.k] += tp[c.k]/T); }
+  return z;
+}
+
+/* ======================================================================
+   The engine
+   ====================================================================== */
+function analyze(){
+  const cur = S.picks.length, total = totalPicks(), mine = rosterOf(me());
+  const taken = new Set(S.picks.map(k=>k.id)), avail = P.filter(p=>!taken.has(p.id));
+  const drafted = {}; S.picks.forEach(k => { const p = byId(k.id); drafted[p.pos] = (drafted[p.pos]||0)+1; });
+  const rep = replacement(avail, drafted);
+  const done = cur >= total;
+  const decision = done ? null : (teamFor(cur)===me() ? cur : nextPickOf(me(), cur));
+  const after = decision==null ? null : nextPickOf(me(), decision+1);
+
+  const slots = starterSlots(), base = assignStarters(mine, slots), unfilled = slots.length - base.count;
+  const myLeft = decision==null ? 0 : picksLeftFor(me(), decision);
+  const startCache = {};
+  const canStart = p => { const k = p.elig.join("/"); if (!(k in startCache)) startCache[k] = assignStarters([...mine, { ...p, value: -1e9 }], slots).count > base.count; return startCache[k]; };
+  // backup coverage: a position slot (like C) that only one of your players can fill
+  const thin = {};
+  for (const pos of POS){
+    if (!(set().slots[pos] > 0)) continue;
+    const able = mine.filter(m => m.elig.includes(pos));
+    if (able.length === 1) thin[pos] = able[0];
+  }
+  const cover = p => { let best = null;
+    for (const pos of p.elig) if (thin[pos] && thin[pos].id !== p.id){ const miss = 1 - thin[pos].avail; const v = Math.min(.45, .15 + .8*miss); if (!best || v > best.v) best = { pos, v, who: thin[pos] }; }
+    return best; };
+  const benchAt = {}; const starting = new Set(base.bySlot.filter(Boolean).map(p=>p.id));
+  mine.forEach(p => { if (!starting.has(p.id)) benchAt[p.pos] = (benchAt[p.pos]||0)+1; });
+  const need = p => {
+    if (canStart(p)) return 1;
+    if (myLeft <= unfilled) return .03;
+    const c = cover(p), flex = 1 + .08*(p.elig.length - 1);
+    return (.5 * Math.pow(.6, benchAt[p.pos]||0) + (c ? c.v : 0)) * flex;
+  };
+
+  // category formats: lean toward categories where your team trails the league
+  const cats = activeCats();
+  let weak = null;
+  if (isCats() && mine.length >= 2){
+    const mp = teamProfile(me()), lg = leagueAvgProfile();
+    const gaps = cats.map(c => ({ c, g: mp[c.k] - lg[c.k] }));
+    weak = {}; gaps.forEach(x => weak[x.c.k] = Math.max(0, -x.g));
+    const tot = Object.values(weak).reduce((a,b)=>a+b,0);
+    if (tot > 0 && Math.min(...gaps.map(x=>x.g)) <= -0.3) Object.keys(weak).forEach(k => weak[k] /= tot); else weak = null;
+  }
+  const U = unit();
+
+  const byPos = {}; POS.forEach(pos => byPos[pos] = avail.filter(p=>p.pos===pos).sort((a,b)=>b.value-a.value));
+  const expNext = {};
+  for (const pos of POS){
+    if (after==null){ expNext[pos] = 0; continue; }
+    let none = 1, e = 0;
+    for (const p of byPos[pos].slice(0,30)){ const s = survive(p.adp, decision+2, after+1); e += none*s*Math.max(0, p.value-rep[pos]); none *= 1-s; if (none < .001) break; }
+    expNext[pos] = e;
+  }
+  const gradeLeft = {}; avail.forEach(p => { const k = p.pos+p.grade; gradeLeft[k] = (gradeLeft[k]||0)+1; });
+
+  const survTo = decision==null ? null : (decision===cur ? (after==null?null:after+1) : decision+1);
+  const rows = avail.map(p => {
+    const vorp = p.value - rep[p.pos], n = need(p), drop = Math.max(0, vorp - expNext[p.pos]);
+    const fit = weak ? cats.reduce((a,c)=>a + weak[c.k]*Math.max(0, p.z[c.k]), 0) : 0;
+    let score = n * (Math.max(0, vorp) + 0.5*drop + 0.25*fit*U + 0.01*U);
+    if (decision!=null && decision!==cur) score *= survive(p.adp, cur+1, decision+1);
+    return { p, vorp, need:n, drop, fit, score, cover: canStart(p) ? null : cover(p), surv: survTo==null ? null : survive(p.adp, cur+1, survTo), lastOfGrade: gradeLeft[p.pos+p.grade]===1 && ["A+","A","B+"].includes(p.grade) };
+  });
+  rows.sort((a,b)=>b.score-a.score);
+  return { rows, rep, decision, after, cur, done, mine, weak, survTo, slots, avail };
+}
+
+function reasonsFor(r, A){
+  const p = r.p, out = [], U = unit();
+  const valueRank = [...A.rows].sort((a,b)=>b.vorp-a.vorp).findIndex(x=>x.p.id===p.id) + 1;
+  if (valueRank === 1) out.push({ ic:"★", t:"Best player left on the board" });
+  else if (valueRank <= 3) out.push({ ic:"★", t:`Top ${valueRank} player left on the board` });
+  if (A.weak && r.fit > .35){
+    const helps = activeCats().filter(c => A.weak[c.k] > .08 && p.z[c.k] > .5).sort((a,b)=>A.weak[b.k]*p.z[b.k]-A.weak[a.k]*p.z[a.k]).slice(0,2);
+    if (helps.length) out.push({ ic:"+", t:`Boosts your weak spots: ${helps.map(c=>c.name.toLowerCase()).join(" and ")}` });
+  }
+  if (p.inj && p.outGames >= 1) out.push({ ic:"!", t:`${p.inj.status === "Out" ? "Out" : "Day-to-day"} (${p.inj.type.toLowerCase()})${p.inj.ret ? `, expected back around ${fmtDate(p.inj.ret)}` : ""}`, warn:true });
+  if (r.cover) out.push({ ic:"+", t:`Backup ${POS_NAME[r.cover.pos].toLowerCase()}: covers for ${r.cover.who.name} when he sits` });
+  if (r.lastOfGrade) out.push({ ic:"!", t:`Last ${p.grade} ${POS_NAME[p.pos].toLowerCase()} available` });
+  else if (A.after!=null && r.drop > 1.2*U) out.push({ ic:"!", t:`${POS_PLURAL[p.pos]} will thin out before your next pick` });
+  if (p.trend > (isCats() ? 1.2 : .12)) out.push({ ic:"↑", t:"Playing better over his last 10 games" });
+  if (p.yoy != null && p.yoy > (isCats() ? 2 : .2)) out.push({ ic:"↑", t:"Big step up from last season" });
+  if (isCats()){
+    const top = activeCats().filter(c=>p.z[c.k] > 1).sort((a,b)=>p.z[b.k]-p.z[a.k]).slice(0,3);
+    if (top.length >= 2) out.push({ ic:"●", t:`Strong in ${top.map(c=>c.label).join(", ")}` });
+  } else if (set().preset === "high"){
+    out.push({ ic:"●", t:`Big nights reach about ${Math.round(p.fpg + 0.9*p.fpSwing)} points` });
+  } else out.push({ ic:"●", t:`About ${Math.round(p.fpg)} fantasy points a game` });
+  if (p.history) out.push({ ic:"!", t:p.history, warn:true });
+  else if (p.health < .7 && !p.inj) out.push({ ic:"!", t:`Has missed games: played ${Math.round(p.gp/p.tgp*100)}% so far`, warn:true });
+  if (p.elig.length >= 3) out.push({ ic:"●", t:`Plays ${eligSorted(p).join(", ")}, so he's easy to fit in your lineup` });
+  // when the suggestion isn't the top-ranked player on the board, say why
+  if (r === A.rows[0]){
+    const best = [...A.rows].sort((a,b)=>b.vorp-a.vorp)[0];
+    if (best && best.p.id !== p.id){
+      const last = p.name.split(" ").slice(-1)[0];
+      const later = A.after != null ? survive(best.p.adp, A.decision+2, A.after+1) : 0;
+      let why;
+      if (A.decision !== A.cur && (best.surv ?? 1) < .5) why = `He'll likely be gone before your pick (${Math.round((best.surv??0)*100)}% chance he lasts).`;
+      else if (best.need < .9) why = "He wouldn't make your starting lineup.";
+      else if (later >= .5) why = `He'll likely still be there at your next pick (${Math.round(later*100)}%).`;
+      else if (r.fit - best.fit > .15) why = `${last} helps your weak categories more.`;
+      else if (best.p.inj && best.p.outGames >= 3) why = `He's injured and expected to miss about ${Math.round(best.p.outGames)} games.`;
+      else if (r.cover) why = `You need a backup ${POS_NAME[r.cover.pos].toLowerCase()}.`;
+      else if (r.drop > best.drop) why = `${POS_PLURAL[p.pos]} will run out sooner.`;
+      else why = `It's close, and ${last} fits your roster better.`;
+      out.unshift({ ic:"?", t:`Why not ${best.p.name}? ${why}` });
+    }
+  }
+  return out.slice(0,3);
+}
+
+/* ======================================================================
+   Actions
+   ====================================================================== */
+function draft(id){
+  const cur = S.picks.length; if (cur >= totalPicks() || S.picks.some(k=>k.id===id)) return;
+  S.picks.push({ id, team: teamFor(cur) }); ui.sim = ui.many = null; closeDrawer(); save(); render();
+}
+function botPick(team){
+  const cur = S.picks.length, taken = new Set(S.picks.map(k=>k.id)), slots = starterSlots(), roster = rosterOf(team);
+  const base = assignStarters(roster, slots), left = picksLeftFor(team, cur), unfilled = slots.length - base.count;
+  const cnt = {}; roster.forEach(p => cnt[p.pos] = (cnt[p.pos]||0)+1);
+  const cap = pos => Math.max(2, slots.filter(s=>s.accepts.includes(pos)).length - 2);
+  let pool = P.filter(p => !taken.has(p.id) && (cnt[p.pos]||0) < cap(p.pos));
+  if (left <= unfilled){ const f = pool.filter(p => assignStarters([...roster, p], slots).count > base.count); if (f.length) pool = f; }
+  if (!pool.length) pool = P.filter(p => !taken.has(p.id));
+  let best = null, bv = Infinity;
+  for (const p of pool){ const v = p.adp + gauss(Math.random)*adpSd(p.adp)*.6; if (v < bv){ bv = v; best = p; } }
+  if (best) S.picks.push({ id: best.id, team });
+}
+function simToMine(){ let g = 0; while (S.picks.length < totalPicks() && teamFor(S.picks.length) !== me() && g++ < 400) botPick(teamFor(S.picks.length)); save(); render(); }
+function undo(){ S.picks.pop(); ui.sim = ui.many = null; save(); render(); }
+
+/* ======================================================================
+   Charts
+   ====================================================================== */
+const zColor = (z, off) => off ? "var(--zero)" : z >= 1 ? "var(--good)" : z >= .35 ? "var(--good-2)" : z <= -1 ? "var(--bad)" : z <= -.35 ? "var(--bad-2)" : "var(--zero)";
+function catBars(z, { scale = 3, title = () => "" } = {}){
+  const list = leagueCats();
+  const W = 360, rowH = 24, labW = 44, mid = labW + (W - labW)/2, half = (W - labW)/2 - 8, H = list.length*rowH;
+  let g = `<line x1="${mid}" x2="${mid}" y1="0" y2="${H}" stroke="var(--line)" stroke-width="1.5"/>`;
+  list.forEach((c,i) => {
+    const y = i*rowH, v = Math.max(-scale, Math.min(scale, z[c.k])), w = Math.abs(v)/scale*half, off = catOff(c.k);
+    const x = v >= 0 ? mid : mid - w, fill = off ? "var(--zero)" : v >= 0 ? "var(--good)" : "var(--bad)";
+    g += `<g><title>${esc(c.name)}${off?" (punted)":""}: ${esc(title(c, z[c.k]))}</title>
+      <text x="0" y="${y+rowH/2+4}" font-size="12" font-weight="700" fill="${off?"var(--muted)":"var(--ink)"}" ${off?'text-decoration="line-through"':""}>${c.label}</text>
+      <rect x="${labW}" y="${y+4}" width="${W-labW}" height="${rowH-8}" rx="4" fill="var(--bg)"/>
+      <rect x="${x}" y="${y+5}" width="${Math.max(2,w)}" height="${rowH-10}" rx="3" fill="${fill}"/></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H+18}" role="img" aria-label="Category strengths">${g}
+    <text x="${labW+4}" y="${H+14}" font-size="11" fill="var(--muted)">Hurts</text>
+    <text x="${W-4}" y="${H+14}" font-size="11" fill="var(--muted)" text-anchor="end">Helps</text></svg>`;
+}
+/* points leagues: one stacked bar of where the points come from, plus a two-column legend */
+function pointsStack(parts, total){
+  const pos = PARTS.filter(x => parts[x.k] > 0.05), neg = PARTS.filter(x => parts[x.k] < -0.05);
+  const gross = pos.reduce((a,x)=>a+parts[x.k],0) || 1;
+  return `<div class="stack" role="img" aria-label="Where his fantasy points come from">${pos.map(x => `<i style="width:${parts[x.k]/gross*100}%;background:${x.color}" title="${x.label}: ${r1(parts[x.k])}"></i>`).join("")}</div>
+    <div class="stack-legend">${[...pos, ...neg].map(x => `<span class="${parts[x.k]<0?"neg":""}"><i style="background:${x.color}"></i>${x.label}<b>${parts[x.k]>0?"+":""}${r1(parts[x.k])}</b></span>`).join("")}</div>`;
+}
+function sparkCols(vals, avg, unitLbl){
+  const W = 400, H = 110, n = vals.length, pad = 4, bw = (W - pad*(n-1))/n;
+  const lo = Math.min(0, ...vals, avg), hi = Math.max(.001, ...vals, avg), y = v => H - (v - lo)/(hi - lo)*H, y0 = y(0);
+  let g = "";
+  vals.forEach((v,i) => {
+    const x = i*(bw+pad), top = Math.min(y(v), y0), h = Math.max(2, Math.abs(y(v)-y0));
+    g += `<rect x="${x}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${v >= avg ? "var(--good)" : "var(--good-2)"}"><title>${unitLbl ? `Game ${i+1}: ${r1(v)} ${unitLbl}` : `Game ${i+1}: ${v >= avg ? "above" : "below"} his average`}</title></rect>`;
+  });
+  g += `<line x1="0" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if (lo < 0) g += `<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--line)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="Last ${n} games">${g}
+    <text x="0" y="${H+16}" font-size="11" fill="var(--muted)">${n} games ago</text>
+    <text x="${W}" y="${H+16}" font-size="11" fill="var(--muted)" text-anchor="end">Most recent</text></svg>`;
+}
+function ring(prob, size = 36){
+  const r = size/2 - 4, c = 2*Math.PI*r, f = Math.max(0, Math.min(1, prob));
+  const col = f >= .6 ? "var(--good)" : f >= .3 ? "var(--gold)" : "var(--bad)";
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--zero)" stroke-width="4"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`;
+}
+const verdict = z => z >= 1 ? "big help" : z >= .35 ? "helps" : z <= -1 ? "big drag" : z <= -.35 ? "hurts" : "about average";
+const strip = (p, mini) => `<div class="strip ${mini?"mini":""}">${leagueCats().map(c => { const off = catOff(c.k); return `<i class="${off?"off":""}" style="background:${zColor(p.z[c.k], off)}" title="${esc(c.name)}: ${verdict(p.z[c.k])}"></i>`; }).join("")}</div>`;
+let FP_MAX = 1;
+const fpBar = p => `<div class="fpbar" title="${Math.round(p.fpg)} fantasy points a game"><div><i style="width:${Math.max(3, p.fpg/FP_MAX*100)}%"></i></div><b>${Math.round(p.fpg)}</b></div>`;
+function nameParts(name){ const w = name.split(" "); return w.length > 1 ? [w[0], w.slice(1).join(" ")] : ["", name]; }
+/* two-line name block: "First · TEAM [tags]" over "Last" */
+/* Headshots load straight from ESPN's image server (nothing stored here). The initials sit underneath, so a photo that fails to load leaves a clean initials circle and the layout never changes. */
+const HEADSHOT = id => `https://a.espncdn.com/i/headshots/nba/players/full/${encodeURIComponent(id)}.png`;
+const initials = name => name.replace(/\b(Jr\.?|Sr\.?|II|III|IV)$/i, "").trim().split(/\s+/).filter(Boolean).map(w => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join("").toUpperCase();
+const face = (p, size = 36) => `<span class="ph" style="--s:${size}px" aria-hidden="true"><span>${esc(initials(p.name))}</span><img src="${HEADSHOT(p.espn)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>`;
+const heroName = (p, tag = "div") => { const [f, l] = nameParts(p.name); return `<${tag} class="hn"><span class="h1">${esc(f) || "&nbsp;"}</span><span class="h2">${esc(l)}</span></${tag}>`; };
+const nameBlock = (p, tags = "", team = true) => { const [f, l] = nameParts(p.name);
+  return `<span class="nm2" data-open="${p.id}"><span class="n1">${esc(f)}${team && p.team ? ` · ${esc(p.team)}` : ""}${tags}</span><span class="n2">${esc(l)}</span></span>`; };
+const posTag = pos => `<span class="pos ${pos}" title="${POS_NAME[pos]}">${pos}</span>`;
+const eligSorted = p => [...p.elig].sort((a,b) => POS.indexOf(a) - POS.indexOf(b));
+const eligTags = p => `<span class="elig" title="Eligible at ${eligSorted(p).join(", ")}">${eligSorted(p).map(posTag).join("")}</span>`;
+const injTag = p => !p.inj || p.outGames < 1 ? "" : p.inj.status === "Out" ? `<span class="inj" title="${esc(p.inj.type)}${p.inj.ret ? ", expected back around " + fmtDate(p.inj.ret) : ""}">OUT</span>` : `<span class="inj dtd" title="${esc(p.inj.type)}">DTD</span>`;
+function fmtDate(iso){ const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-US", { month:"short", day:"numeric" }); }
+/* games a player is expected to miss, from today's injury report */
+function gamesOut(p){
+  if (!p.inj) return 0;
+  if (p.inj.fantasy === "OFS") return 82;
+  if (p.inj.status === "Day-To-Day") return 0.5;
+  const asOf = new Date((DATA.injAsOf || DATA.asOf) + "T12:00:00");
+  if (!p.inj.ret) return 7;                                   // out with no timeline: assume about two weeks
+  const days = (new Date(p.inj.ret + "T12:00:00") - asOf) / 864e5;
+  return Math.max(0, days * 0.48);                            // NBA teams play about every other day
+}
+/* plain-language injury history: time missed last season and on the injury report this season */
+function injuryHistory(p){
+  const notes = [];
+  if (p.l && p.lgp < 60) notes.push(`played ${p.lgp} of 82 games last season`);
+  if (p.outDays >= 14) notes.push(`listed as out for ${p.outDays} days so far this season`);
+  if (!notes.length) return null;
+  const t = notes.join(" and ");
+  return "Injury history: " + t + ".";
+}
+function injuryCard(p){
+  if (!p.inj && !p.history) return "";
+  let head = "";
+  if (p.inj && p.outGames >= 1){
+    head = `<b>${p.inj.status === "Out" ? "Out" : "Day-to-day"}: ${esc(p.inj.type)}</b>
+      <span>${p.inj.ret ? `Expected back around ${fmtDate(p.inj.ret)}, about ${Math.round(p.outGames)} games from now.` : "No return date yet."} His value here already accounts for the missed games.</span>`;
+  } else if (p.inj) head = `<b>Day-to-day: ${esc(p.inj.type)}</b><span>Listed as questionable. Usually a short absence.</span>`;
+  return `<div class="inj-card">${head}${p.history ? `<span>${esc(p.history)}</span>` : ""}<span class="sub">ESPN injury report, ${fmtDate(DATA.injAsOf || DATA.asOf)}</span></div>`;
+}
+const gradeTag = g => `<span class="grade ${g==="A+"?"top":""}" title="${g==="A+"?"First-round value":g.startsWith("A")?"Early-round value":g.startsWith("B")?"Solid starter":"Depth"}">${g}</span>`;
+const chanceText = s => s >= .75 ? "Likely there" : s >= .4 ? "Toss-up" : s >= .15 ? "Probably gone" : "Gone soon";
+const profileChart = p => isCats() ? `<div class="chart">${catBars(p.z, { title: (c,z) => verdict(z) })}</div>` : pointsStack(breakdown(p));
+
+/* ======================================================================
+   Rendering
+   ====================================================================== */
+function render(){
+  const A = analyze(), cur = A.cur;
+  FP_MAX = Math.max(...P.map(p=>p.fpg));
+  $("leaguePill").textContent = `NBA · ${isCats() ? fmt().short + (puntsOn().length ? `, punting ${puntsOn().length}` : "") : (set().preset==="custom" ? "Custom points" : PRESETS[set().preset].label)}`;
+  $("modePill").textContent = set().live ? "Live draft" : "Practice";
+  $("modePill").classList.toggle("live", set().live);
+  $("pickLabel").innerHTML = A.done ? "<strong>Draft complete</strong>" : `<strong>${fmtPick(cur)}</strong>`;
+  $("pickCount").textContent = `${cur} of ${totalPicks()} picks`;
+  $("pickBar").style.width = (cur/totalPicks()*100) + "%";
+  const turn = $("turn");
+  if (A.done){ turn.textContent = "All done"; turn.classList.remove("mine"); }
+  else if (A.decision===cur){ turn.textContent = "You're on the clock"; turn.classList.add("mine"); }
+  else { turn.textContent = `You pick in ${A.decision-cur}`; turn.classList.remove("mine"); }
+  $("btnSim").hidden = set().live;
+  $("btnSim").disabled = A.done || A.decision===cur;
+  $("btnUndo").disabled = cur===0;
+  $("legend").innerHTML = isCats() ? `<span><i style="background:var(--good)"></i>Helps</span><span><i style="background:var(--zero)"></i>Average</span><span><i style="background:var(--bad)"></i>Hurts</span>`
+    : `<span><i style="background:var(--brand)"></i>Fantasy points a game</span>`;
+  $("legend").classList.toggle("off", ui.view !== "players");
+  renderLogger(A); renderHero(A); renderTeam(A);
+  if (ui.view === "players") renderTable(A); else if (ui.view === "board") renderBoard(A); else renderSeason(A);
+  if (ui.open != null) openDrawer(ui.open, A);
+}
+
+function renderLogger(A){
+  const el = $("logger");
+  el.hidden = !set().live;
+  if (!set().live) return;
+  const cur = A.cur;
+  $("loggerUndo").disabled = cur === 0;
+  if (A.done){ $("loggerSub").textContent = "Draft complete"; $("loggerWho").textContent = "All picks are in"; $("finder").disabled = true; el.classList.remove("mine"); return; }
+  $("finder").disabled = false;
+  const t = teamFor(cur), mine = t === me();
+  el.classList.toggle("mine", mine);
+  $("loggerSub").textContent = `${fmtPick(cur)}`;
+  $("loggerWho").textContent = mine ? "You're on the clock" : `Team ${t+1} is picking`;
+  $("finder").placeholder = mine ? "Who did you pick? Type a name" : `Who did Team ${t+1} take? Type a name`;
+}
+function renderSuggest(){
+  const box = $("suggest"), q = $("finder").value.trim().toLowerCase();
+  if (!q){ box.hidden = true; box.innerHTML = ""; return; }
+  const taken = new Set(S.picks.map(k=>k.id));
+  const words = q.split(/\s+/);
+  const list = P.filter(p => !taken.has(p.id) && words.every(w => p.name.toLowerCase().includes(w)))
+    .sort((a,b) => (a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1) || a.adp - b.adp).slice(0,6);
+  ui.sug = Math.min(ui.sug, Math.max(0, list.length-1));
+  box.innerHTML = list.length ? list.map((p,i) => `<button type="button" role="option" class="${i===ui.sug?"on":""}" data-log="${p.id}">${posTag(p.pos)}<span><b>${esc(p.name)}</b> <span class="sub">${esc(p.team)}</span></span>${gradeTag(p.grade)}<span class="sub">Log pick</span></button>`).join("")
+    : `<div class="empty">No available player matches “${esc(q)}”. He may already be drafted.</div>`;
+  box.hidden = false;
+}
+function logPick(id){ $("finder").value = ""; $("suggest").hidden = true; $("suggest").innerHTML = ""; ui.sug = 0; draft(id); $("finder").focus(); }
+
+function renderHero(A){
+  const el = $("hero");
+  if (A.done){
+    el.innerHTML = `<div class="card-head"><h2>Draft complete</h2></div><p style="margin:0 0 14px">Your team is set. See its profile below, or clear the picks in League setup to draft again.</p>`;
+    return;
+  }
+  const top = A.rows[0], p = top.p, mineNow = A.decision===A.cur, alts = A.rows.slice(1,4);
+  el.innerHTML = `
+    <div class="card-head"><h2>${mineNow ? "Your best pick" : "Best pick when you're up"}</h2>${gradeTag(p.grade)}</div>
+    <div class="who-lg" style="margin:2px 0 8px">${face(p, 56)}<div>${heroName(p)}
+    <div class="meta">${eligTags(p)}<span>·</span><span>${esc(p.team)}</span><span>·</span><span>${p.min} min a game</span>${injTag(p)}</div></div></div>
+    <ul class="reasons">${reasonsFor(top, A).map(x => `<li><span class="ic ${x.warn?"warn":""}">${x.ic}</span><span>${esc(x.t)}</span></li>`).join("")}</ul>
+    ${profileChart(p)}
+    <div class="hero-actions" style="margin-top:16px">
+      ${mineNow ? `<button class="btn-primary" type="button" data-draft="${p.id}">Draft ${esc(p.name)}</button>`
+                : `<div class="odds">${ring(top.surv ?? 0)}<span><b style="color:var(--ink)">${Math.round((top.surv??0)*100)}%</b> chance he's still there at your pick</span></div>`}
+      <button type="button" data-open="${p.id}">Details</button>
+    </div>
+    <div class="alts">${alts.map(r => `
+      <div class="alt">${posTag(r.p.pos)}
+        ${face(r.p)}${nameBlock(r.p, injTag(r.p))}
+        ${gradeTag(r.p.grade)}
+        ${mineNow ? `<button class="btn-sm" type="button" data-draft="${r.p.id}">Draft</button>` : `<span class="dot" title="Chance he's still there">${ring(r.surv??0, 26)}<span class="num">${Math.round((r.surv??0)*100)}%</span></span>`}
+      </div>`).join("")}</div>`;
+}
+
+function renderTeam(A){
+  const el = $("team"), mine = A.mine;
+  const { bySlot } = assignStarters(mine, A.slots);
+  const starting = new Set(bySlot.filter(Boolean).map(p=>p.id));
+  const bench = mine.filter(p=>!starting.has(p.id)).sort((a,b)=>b.value-a.value);
+  const slots = A.slots.map((s,i) => ({ label:s.label, p:bySlot[i] }));
+  for (let i=0;i<set().bench;i++) slots.push({ label:"BN", p:bench[i]||null });
+  let chart;
+  if (!mine.length) chart = `<div class="empty-note">Draft a player to see ${isCats() ? "where your team is strong and weak" : "how many points your lineup projects"}.</div>`;
+  else if (isCats()){
+    const mp = teamProfile(me()), lg = leagueAvgProfile(), diff = {};
+    CATS.forEach(c => diff[c.k] = mp[c.k] - lg[c.k]);
+    const counted = leagueCats().filter(c => !catOff(c.k));
+    const strong = counted.filter(c => diff[c.k] > .8).map(c=>c.label), weak = counted.filter(c => diff[c.k] < -.8).map(c=>c.label);
+    chart = `<p class="sub" style="margin:0 0 10px">Compared with the average team in your league right now.</p>
+      <div class="chart">${catBars(diff, { scale: Math.max(2.5, ...Object.values(diff).map(Math.abs)), title: (c,v) => v > .8 ? "ahead of the league" : v < -.8 ? "behind the league" : "about even" })}</div>
+      ${strong.length || weak.length ? `<div class="badges" style="margin-top:12px">${strong.map(s=>`<span class="badge">Strong: ${s}</span>`).join("")}${weak.map(s=>`<span class="badge warn">Weak: ${s}</span>`).join("")}</div>` : ""}`;
+  } else {
+    const starters = bySlot.filter(Boolean), tot = starters.reduce((a,p)=>a+p.fpg,0);
+    const teams = Array.from({length:set().teams}, (_,t) => assignStarters(rosterOf(t), A.slots).bySlot.filter(Boolean).reduce((a,p)=>a+p.fpg,0));
+    const rank = [...teams].sort((a,b)=>b-a).indexOf(tot) + 1;
+    const parts = {}; PARTS.forEach(x => parts[x.k] = 0);
+    starters.forEach(p => { const b = breakdown(p); PARTS.forEach(x => parts[x.k] += b[x.k]); });
+    chart = `<div class="big-num"><b>${Math.round(tot)}</b><span class="sub">points a night from your starters · ${rank === 1 ? "best" : `#${rank}`} in the league</span></div>${pointsStack(parts)}`;
+  }
+  el.innerHTML = `<div class="card-head"><h2>Your team</h2><span class="sub">${mine.length} of ${rosterSize()} picked</span></div>${chart}
+    <div class="roster">${slots.map(s => { const [f, l] = s.p ? nameParts(s.p.name) : ["", "Open"];
+      return `<div class="slot ${s.p?"":"empty"}"><span class="nm2" ${s.p?`data-open="${s.p.id}"`:""}><span class="n1"><span class="lbl">${s.label}</span>${esc(f)}${s.p ? injTag(s.p) : ""}</span><span class="n2">${esc(l)}</span></span></div>`; }).join("")}</div>`;
+}
+
+const SORTS = () => [
+  ["value","Overall rank"], ["best","Best for your next pick"],
+  ...(isCats() ? leagueCats().map(c => [c.k, `Most help in ${c.label}`]) : [["fp","Fantasy points a game"]]),
+];
+function renderTable(A){
+  if (!$("posSeg").children.length)
+    $("posSeg").innerHTML = ["ALL", ...POS].map(p => `<button type="button" data-pos="${p}" aria-pressed="${p===ui.pos}" title="${p==="ALL"?"All positions":POS_PLURAL[p]}">${p==="ALL"?"All":p}</button>`).join("");
+  if (!SORTS().some(([v]) => v === ui.sort)) ui.sort = "value";
+  $("sortBy").innerHTML = SORTS().map(([v,l]) => `<option value="${v}" ${v===ui.sort?"selected":""}>${esc(l)}</option>`).join("");
+  const nextLbl = A.survTo==null ? "Chance he's there" : "There at your next pick";
+  const statHead = isCats()
+    ? `<th style="width:240px"><div class="strip-head" style="grid-template-columns:repeat(${leagueCats().length},22px)">${leagueCats().map(c => `<span class="${catOff(c.k)?"off":""}" title="${esc(c.name)}">${c.label}</span>`).join("")}</div></th>`
+    : `<th style="width:240px">Fantasy pts a game</th>`;
+  $("thead").innerHTML = `<th class="r" style="width:44px">#</th><th>Player</th><th style="width:120px">Pos</th><th class="c" style="width:64px">Grade</th>${statHead}<th style="width:150px">${nextLbl}</th><th style="width:96px"></th>`;
+  $("boardNote").innerHTML = ui.sort === "value" ? `Ranked by overall value. <span class="star sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z" fill="currentColor"/></svg></span> Our pick also weighs your roster needs and who should last to your next pick.` : ui.sort === "best" ? "Ranked by what fits your team best at your next pick." : "&nbsp;";
+  let rows = A.rows.filter(r => (ui.pos==="ALL" || r.p.elig.includes(ui.pos)) && (!ui.q || r.p.name.toLowerCase().includes(ui.q)));
+  const sorters = { best:(a,b)=>b.score-a.score, value:(a,b)=>b.vorp-a.vorp, fp:(a,b)=>b.p.fpg-a.p.fpg };
+  rows.sort(sorters[ui.sort] || ((a,b)=>b.p.z[ui.sort]-a.p.z[ui.sort]));
+  const total = rows.length; rows = rows.slice(0, ui.limit);
+  const mineNow = A.decision===A.cur, recId = A.rows[0]?.p.id;
+  const btn = A.done ? "" : mineNow ? "Draft" : "Taken";
+  const btnTitle = mineNow ? "Add to your team" : `Log him as Team ${teamFor(A.cur)+1}'s pick`;
+  $("tbody").innerHTML = rows.map((r,i) => {
+    const p = r.p, s = r.surv;
+    return `<tr class="${p.id===recId?"rec":""}" data-open="${p.id}">
+      <td class="r num sub">${p.id===recId ? `<span class="star" title="Our pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z" fill="currentColor"/></svg></span>` : i+1}</td>
+      <td><div class="who">${face(p)}${nameBlock(p, injTag(p))}</div></td>
+      <td>${eligTags(p)}</td><td class="c">${gradeTag(p.grade)}</td>
+      <td>${isCats() ? strip(p) : fpBar(p)}</td>
+      <td>${s==null ? "–" : `<span class="dot">${ring(s, 26)}<span>${chanceText(s)}</span></span>`}</td>
+      <td class="r">${btn ? `<button class="btn-sm ${mineNow?"btn-primary":""}" type="button" data-draft="${p.id}" title="${btnTitle}">${btn}</button>` : ""}</td></tr>`;
+  }).join("") + (total > rows.length ? `<tr class="more-row"><td colspan="7"><button class="btn-sm" type="button" id="moreRows">Show more players (${total - rows.length} left)</button></td></tr>` : "")
+    + (!total ? `<tr class="more-row"><td colspan="7">No players match.</td></tr>` : "");
+  const more = $("moreRows"); if (more) more.onclick = e => { e.stopPropagation(); ui.limit += 60; renderTable(A); };
+}
+
+function renderBoard(A){
+  const T = set().teams, R = rosterSize(), pickAt = new Map(S.picks.map((k,i)=>[i,k]));
+  let html = `<div></div>` + Array.from({length:T}, (_,t) => `<div class="h ${t===me()?"me":""}">${teamName(t)}</div>`).join("");
+  for (let r=0;r<R;r++){
+    html += `<div class="rn">${r+1}</div>`;
+    for (let t=0;t<T;t++){
+      const ov = r%2===0 ? r*T + t : r*T + (T-1-t);   // snake order
+      const pk = pickAt.get(ov), p = pk ? byId(pk.id) : null;
+      html += `<div class="cell ${p ? p.pos : ""} ${t===me()?"me":""} ${ov===A.cur?"now":""}" ${p?`data-open="${p.id}"`:""} title="${p?esc(p.name):""}">${p ? (([f, l]) => `<span class="f">${esc(f)}</span><b>${esc(l)}</b><span class="sub">${p.pos} · ${p.grade}</span>`)(nameParts(p.name)) : ov===A.cur ? `<span class="sub">On the clock</span>` : ""}</div>`;
+    }
+  }
+  const el = $("dboard"); el.style.gridTemplateColumns = `28px repeat(${T}, minmax(150px, 1fr))`; el.innerHTML = html;
+}
+
+function openDrawer(id, A){
+  A = A || analyze();
+  ui.open = id;
+  const p = byId(id), row = A.rows.find(r=>r.p.id===id), taken = !row, cats = isCats();
+  const badges = [];
+  if (p.trend > (cats ? 1.2 : .12)) badges.push(`<span class="badge">↑ Hot lately</span>`);
+  else if (p.trend < (cats ? -1.2 : -.12)) badges.push(`<span class="badge warn">↓ Cooling off</span>`);
+  if (p.yoy != null && p.yoy > (cats ? 2 : .2)) badges.push(`<span class="badge gold">Breakout year</span>`);
+  if (p.steady === "steady") badges.push(`<span class="badge">Steady night to night</span>`);
+  if (p.steady === "streaky") badges.push(`<span class="badge gold">Boom or bust</span>`);
+  if (p.history) badges.push(`<span class="badge warn">Injury history</span>`);
+  else if (p.health < .7 && !p.inj) badges.push(`<span class="badge warn">Misses games</span>`);
+  if (p.elig.length >= 3) badges.push(`<span class="badge">Plays ${p.elig.length} positions</span>`);
+  if (!p.l) badges.push(`<span class="badge gold">New this season</span>`);
+  const tiles = CATS.map(c => {
+    const s = p.proj, val = c.pct ? (s[c.pct[0]]/Math.max(.01, s[c.pct[1]])*100).toFixed(1) + "%" : r1(s[c.k]);
+    const z = p.z[c.k], cls = z >= .35 ? "up" : z <= -.35 ? "down" : "flat";
+    return `<div class="tile"><span>${c.label}</span><b class="num">${val}</b><em class="${cls}">${verdict(z).replace(/^./, m=>m.toUpperCase())}</em></div>`;
+  }).join("");
+  const mineNow = A.decision===A.cur;
+  const profileTitle = cats ? "Category strengths" : `Where his ${Math.round(p.fpg)} points a game come from`;
+  $("drawer").innerHTML = `
+    <div class="drawer-top"><div class="who-lg">${face(p, 56)}<div><div class="meta">${eligTags(p)}<span>·</span><span>${esc(p.team)}</span></div>
+      ${heroName(p, "h3")}</div></div><button class="close" type="button" id="drawerClose" aria-label="Close">×</button></div>
+    <div class="badges">${gradeTag(p.grade)}${badges.join("")}</div>
+    ${taken ? `<p class="sub" style="margin:0">Already drafted.</p>` : A.done ? "" : `<div class="hero-actions">${mineNow ? `<button class="btn-primary" type="button" data-draft="${p.id}">Draft ${esc(p.name)}</button>` : `<div class="odds">${ring(row.surv??0)}<span><b style="color:var(--ink)">${Math.round((row.surv??0)*100)}%</b> chance he's there at your pick</span></div>`}
+      ${mineNow ? "" : `<button type="button" data-draft="${p.id}">Taken by Team ${teamFor(A.cur)+1}</button>`}</div>`}
+    ${injuryCard(p)}
+    <div class="section"><h2>${profileTitle}</h2>${profileChart(p)}</div>
+    <div class="section"><h2>Last ${p.games.length} games</h2><p class="sub" style="margin:0">Each bar is one game's ${cats ? `${fmt().short} value` : "fantasy points"}. The gold line is his average.</p><div class="chart">${sparkCols(p.games, mean(p.games), cats ? "" : "fantasy pts")}</div></div>
+    <div class="section"><h2>Per game (projected)</h2><div class="tiles">${tiles}</div></div>
+    <div class="section"><h2>Plays ${Math.round(p.gp/p.tgp*100)}% of his team's games</h2><div class="meter"><i style="width:${Math.round(p.gp/p.tgp*100)}%"></i></div>
+      <p class="sub" style="margin:0">${p.gp} of ${p.tgp} games · ${p.min} minutes a game${p.l ? ` · ${p.lgp} games last season` : ""}</p></div>`;
+  $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden","false"); $("scrim").classList.add("open");
+  $("drawerClose").onclick = closeDrawer;
+}
+function closeDrawer(){ ui.open = null; $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden","true"); if (!document.querySelector(".modal.open")) $("scrim").classList.remove("open"); }
+
+/* ======================================================================
+   Season simulator
+   Each week every player plays 3 or 4 games (each one only if healthy, using how often he has
+   played this season). A game is drawn from his real recent game log, scaled to his projection.
+   Starters are set from whoever played that week. Head-to-head formats play a 19-week schedule
+   plus playoffs; roto ranks season totals in each category.
+   ====================================================================== */
+const WEEKS = 19;
+function prepSim(){
+  for (const p of P){
+    const games = p.log.map(g => statObj(g.slice(1)));
+    const lm = {}; RAW.forEach(k => lm[k] = mean(games.map(g=>g[k])));
+    const scale = {}; RAW.forEach(k => scale[k] = lm[k] > .05 ? Math.min(1.6, Math.max(.5, p.proj[k]/lm[k])) : 1);
+    p.simGames = games.map(g => { const o = {}; RAW.forEach(k => o[k] = g[k]*scale[k]); const [a,b] = gameDD(g); o.dd = a; o.td = b; o.fp = fpOf(o, a, b); return o; });
+  }
+}
+function schedule(T){
+  const ids = Array.from({length:T}, (_,i)=>i); if (T % 2) ids.push(-1);
+  const n = ids.length, rounds = [];
+  for (let r=0; r<n-1; r++){
+    const wk = [];
+    for (let i=0;i<n/2;i++){ const a = ids[i], b = ids[n-1-i]; if (a >= 0 && b >= 0) wk.push([a,b]); }
+    rounds.push(wk);
+    ids.splice(1, 0, ids.pop());
+  }
+  return Array.from({length:WEEKS}, (_,w) => rounds[w % rounds.length]);
+}
+function teamWeek(roster, slots, week = 99){
+  const played = [];
+  for (const p of roster){
+    if (week * 3.5 < p.outGames) continue;   // still recovering from a current injury
+    const n = Math.random() < .5 ? 3 : 4, gs = [];
+    for (let i=0;i<n;i++) if (Math.random() < Math.min(.97, p.health)) gs.push(p.simGames[Math.floor(Math.random()*p.simGames.length)]);
+    if (gs.length) played.push({ p, gs });
+  }
+  const { bySlot } = assignStarters(played.map(x => ({ ...x.p, _gs: x.gs })), slots);
+  const tot = { fp:0, best:0 }; RAW.forEach(k => tot[k] = 0);
+  const contrib = [];
+  for (const st of bySlot){
+    if (!st) continue;
+    let fp = 0, best = 0;
+    for (const g of st._gs){ RAW.forEach(k => tot[k] += g[k]); fp += g.fp; best = Math.max(best, g.fp); }
+    tot.fp += fp; tot.best += best;
+    contrib.push({ id: st.id, fp, best, games: st._gs.length });
+  }
+  return { tot, contrib };
+}
+function compareCats(a, b){
+  let w = 0, l = 0; const won = {};
+  for (const c of leagueCats()){
+    const va = c.pct ? a[c.pct[0]] / Math.max(1, a[c.pct[1]]) : a[c.k], vb = c.pct ? b[c.pct[0]] / Math.max(1, b[c.pct[1]]) : b[c.k];
+    const better = c.neg ? va < vb : va > vb, worse = c.neg ? va > vb : va < vb;
+    if (better){ w++; won[c.k] = 1; } else if (worse){ l++; won[c.k] = 0; } else won[c.k] = .5;
+  }
+  return { w, l, won };
+}
+function weekResult(A_, B_){
+  if (isCats()){ const r = compareCats(A_.tot, B_.tot); return { a: r.w > r.l ? 1 : r.w < r.l ? 0 : .5, detail: r }; }
+  const key = set().preset === "high" ? "best" : "fp";
+  return { a: A_.tot[key] > B_.tot[key] ? 1 : A_.tot[key] < B_.tot[key] ? 0 : .5, detail: { pa: A_.tot[key], pb: B_.tot[key] } };
+}
+function simSeason(){
+  const T = set().teams, slots = starterSlots(), rosters = Array.from({length:T}, (_,t) => rosterOf(t));
+  const rec = Array.from({length:T}, () => ({ w:0, l:0, ti:0, pf:0 }));
+  const myWeeks = [], catWins = {}; leagueCats().forEach(c => catWins[c.k] = 0);
+  const contrib = {};
+  const seasonTot = Array.from({length:T}, () => { const o = {}; RAW.forEach(k => o[k] = 0); return o; });
+  schedule(T).forEach((wk, wi) => {
+    const res = rosters.map(r => teamWeek(r, slots, wi));
+    res.forEach((r,t) => { RAW.forEach(k => seasonTot[t][k] += r.tot[k]); if (t === me()) r.contrib.forEach(c => { const o = contrib[c.id] ||= { fp:0, games:0 }; o.fp += isCats() ? 0 : (set().preset==="high" ? c.best : c.fp); o.games += c.games; }); });
+    for (const [a,b] of wk){
+      const r = weekResult(res[a], res[b]);
+      const apply = (t, v, sc) => { if (v === 1) rec[t].w++; else if (v === 0) rec[t].l++; else rec[t].ti++; rec[t].pf += sc; };
+      const scA = isCats() ? r.detail.w : r.detail.pa, scB = isCats() ? r.detail.l : r.detail.pb;
+      apply(a, r.a, scA); apply(b, 1 - r.a, scB);
+      if (a === me() || b === me()){
+        const mine = a === me(), opp = mine ? b : a, v = mine ? r.a : 1 - r.a;
+        if (isCats()) leagueCats().forEach(c => catWins[c.k] += mine ? r.detail.won[c.k] : 1 - r.detail.won[c.k]);
+        myWeeks.push({ v, opp, mine: mine ? scA : scB, theirs: mine ? scB : scA });
+      }
+    }
+  });
+  let standings, champ = null, finalist = null, playoffTeams = [];
+  if (fmt().h2h === false){
+    // roto: rank each category's season total, best gets T points
+    const pts = new Array(T).fill(0);
+    for (const c of leagueCats()){
+      const val = t => c.pct ? seasonTot[t][c.pct[0]] / Math.max(1, seasonTot[t][c.pct[1]]) : seasonTot[t][c.k];
+      const order = [...Array(T).keys()].sort((a,b) => c.neg ? val(a)-val(b) : val(b)-val(a));
+      order.forEach((t,i) => pts[t] += T - i);
+    }
+    standings = [...Array(T).keys()].sort((a,b) => pts[b]-pts[a]).map(t => ({ t, pts: pts[t] }));
+    champ = standings[0].t;
+  } else {
+    standings = [...Array(T).keys()].sort((a,b) => (rec[b].w + rec[b].ti/2) - (rec[a].w + rec[a].ti/2) || rec[b].pf - rec[a].pf).map(t => ({ t, ...rec[t] }));
+    const P_ = T >= 12 ? 6 : 4; playoffTeams = standings.slice(0, P_).map(x=>x.t);
+    const play = (a, b) => { const r = weekResult(teamWeek(rosters[a], slots), teamWeek(rosters[b], slots)); return r.a === .5 ? (Math.random() < .5 ? a : b) : r.a === 1 ? a : b; };
+    let alive = [...playoffTeams];
+    if (P_ === 6) alive = [alive[0], alive[1], play(alive[2], alive[5]), play(alive[3], alive[4])];
+    const s1 = play(alive[0], alive[3]), s2 = play(alive[1], alive[2]);
+    champ = play(s1, s2); finalist = champ === s1 ? s2 : s1;
+  }
+  // final place: champion 1st, runner-up 2nd, everyone else by standings
+  const order = [champ, ...(finalist != null ? [finalist] : []), ...standings.map(x=>x.t).filter(t => t !== champ && t !== finalist)];
+  const place = order.indexOf(me()) + 1;
+  return { standings, myWeeks, catWins, contrib, champ, finalist, place, playoffTeams, rec: rec[me()] };
+}
+function autoFinish(){
+  let g = 0;
+  while (S.picks.length < totalPicks() && g++ < 500){
+    if (teamFor(S.picks.length) === me()){ const A = analyze(); if (!A.rows.length) break; S.picks.push({ id: A.rows[0].p.id, team: me() }); }
+    else botPick(teamFor(S.picks.length));
+  }
+  ui.sim = ui.many = null; save(); render();
+}
+const ordinal = n => n + (["th","st","nd","rd"][(n%100-20)%10] || ["th","st","nd","rd"][n%100] || "th");
+function runSim(n){
+  ui.simBusy = true; render();
+  setTimeout(() => {
+    prepSim();
+    if (n === 1) ui.sim = simSeason();
+    else {
+      const T = set().teams, places = new Array(T).fill(0); let playoffs = 0, titles = 0, wins = 0;
+      for (let i=0;i<n;i++){ const r = simSeason(); places[r.place-1]++; if (r.place === 1) titles++; if (fmt().h2h ? r.playoffTeams.includes(me()) : r.place <= Math.ceil(T/3)) playoffs++; wins += r.rec.w + r.rec.ti/2; }
+      ui.many = { n, places, playoffs, titles, wins: wins/n };
+    }
+    ui.simBusy = false; render();
+  }, 30);
+}
+function finishBars(places, n){
+  const W = 520, H = 150, T = places.length, gap = 8, bw = (W - gap*(T-1))/T, max = Math.max(...places, 1);
+  let g = "";
+  places.forEach((c,i) => {
+    const h = c/max*(H-22), x = i*(bw+gap), y = H - h;
+    g += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(2,h)}" rx="4" fill="${i===0?"var(--gold)":"var(--brand)"}" opacity="${i < 3 ? 1 : .55}"><title>${ordinal(i+1)}: ${Math.round(c/n*100)}% of seasons</title></rect>
+      <text x="${x+bw/2}" y="${y-6}" font-size="11" text-anchor="middle" fill="var(--muted)">${Math.round(c/n*100)}%</text>
+      <text x="${x+bw/2}" y="${H+16}" font-size="11" text-anchor="middle" fill="var(--muted)">${ordinal(i+1)}</text>`;
+  });
+  return `<svg viewBox="0 -14 ${W} ${H+36}" role="img" aria-label="How often you finished in each place">${g}</svg>`;
+}
+function renderSeason(A){
+  const el = $("viewSeason"), complete = A.done;
+  if (!complete){
+    el.innerHTML = `<div class="sim-empty"><h3>See how your team would do</h3>
+      <p>Simulate a full season with every team's roster. Finish the draft first, or let Commissioner finish it: our pick for you, and likely picks for everyone else.</p>
+      <button type="button" class="btn-primary" id="simFinish">Finish the draft automatically</button></div>`;
+    $("simFinish").onclick = autoFinish;
+    return;
+  }
+  const busy = ui.simBusy, r = ui.sim, m = ui.many, h2h = fmt().h2h !== false;
+  let html = `<div class="sim-actions"><button type="button" class="btn-primary" id="simOne" ${busy?"disabled":""}>${r ? "Simulate another season" : "Simulate a season"}</button>
+    <button type="button" id="simMany" ${busy?"disabled":""}>Simulate 100 seasons</button><span class="sub">${busy ? "Simulating…" : `${WEEKS}-week season${h2h ? " plus playoffs" : ""}, using real game-by-game results`}</span></div>`;
+  if (m){
+    html += `<div class="sim-block"><h2>Across ${m.n} seasons</h2>
+      <div class="kpis"><div class="kpi"><b>${Math.round(m.titles/m.n*100)}%</b><span>Won the title</span></div>
+      <div class="kpi"><b>${Math.round(m.playoffs/m.n*100)}%</b><span>${h2h ? "Made the playoffs" : `Finished top ${Math.ceil(set().teams/3)}`}</span></div>
+      <div class="kpi"><b>${h2h ? r1(m.wins) : ordinal(Math.round(m.places.reduce((a,c,i)=>a+c*(i+1),0)/m.n))}</b><span>${h2h ? "Average wins" : "Average finish"}</span></div></div>
+      <div class="chart">${finishBars(m.places, m.n)}</div><p class="sub" style="margin:0">How often you finished in each place.</p></div>`;
+  }
+  if (r){
+    const head = r.place === 1 ? "Champions!" : `You finished ${ordinal(r.place)}`;
+    const recTxt = h2h ? `${r.rec.w}–${r.rec.l}${r.rec.ti ? `–${r.rec.ti}` : ""} in the regular season` : `${r.standings.find(x=>x.t===me()).pts} roto points`;
+    const po = !h2h ? "" : r.place === 1 ? " · won the final" : r.finalist === me() ? " · lost in the final" : r.playoffTeams.includes(me()) ? " · lost in the playoffs" : " · missed the playoffs";
+    html += `<div class="sim-block"><div class="sim-head"><b>${head}</b><span class="sub">${recTxt}${po}</span></div>`;
+    if (h2h){
+      html += `<h2>Week by week</h2><div class="weeks">${r.myWeeks.map((w,i) => `<i class="${w.v===1?"w":w.v===0?"l":"t"}" title="Week ${i+1}: ${w.v===1?"beat":w.v===0?"lost to":"tied"} Team ${w.opp+1}, ${isCats() ? `${w.mine}–${w.theirs} in categories` : `${Math.round(w.mine)}–${Math.round(w.theirs)}`}">${w.v===1?"W":w.v===0?"L":"T"}</i>`).join("")}</div>
+        <div class="legend"><span><i style="background:var(--brand)"></i>Win</span><span><i style="background:var(--bad)"></i>Loss</span><span><i style="background:var(--zero)"></i>Tie</span></div>`;
+    }
+    if (isCats() && h2h){
+      html += `<h2>How often you won each category</h2><div class="catwin">${leagueCats().map(c => { const pct = r.catWins[c.k]/WEEKS*100; return `<div class="cw ${catOff(c.k)?"off":""}"><span>${c.label}</span><div><i style="width:${pct}%;background:${pct>=60?"var(--good)":pct>=40?"var(--good-2)":"var(--bad)"}"></i></div><b class="num">${Math.round(pct)}%</b></div>`; }).join("")}</div>`;
+    }
+    if (!isCats()){
+      const top = Object.entries(r.contrib).map(([id,o]) => ({ p: byId(Number(id)), ...o })).sort((a,b)=>b.fp-a.fp).slice(0,5);
+      const max = Math.max(1, ...top.map(x=>x.fp));
+      html += `<h2>Your top scorers</h2><div class="catwin">${top.map(x => `<div class="cw wide"><span>${esc(x.p.name)}</span><div><i style="width:${x.fp/max*100}%"></i></div><b class="num">${Math.round(x.fp)}</b></div>`).join("")}</div>`;
+    }
+    html += `<h2>Final standings</h2><table class="standings"><thead><tr><th style="width:48px">#</th><th>Team</th><th class="r" style="width:120px">${h2h ? "Record" : "Roto points"}</th><th style="width:120px"></th></tr></thead><tbody>
+      ${r.standings.map((x,i) => `<tr class="${x.t===me()?"rec":""}"><td class="num">${i+1}</td><td><b>${teamName(x.t)}</b></td><td class="r num">${h2h ? `${x.w}–${x.l}${x.ti ? `–${x.ti}` : ""}` : x.pts}</td><td>${x.t===r.champ ? `<span class="badge gold">Champion</span>` : h2h && r.playoffTeams.includes(x.t) ? `<span class="badge">Playoffs</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  if (!r && !m) html += `<div class="sim-empty"><p>Your draft is done. Simulate a season to see your record, which categories you win and where you finish.</p></div>`;
+  el.innerHTML = html;
+  $("simOne").onclick = () => runSim(1);
+  $("simMany").onclick = () => runSim(100);
+}
+
+/* ---------- help (adapts to the format) ---------- */
+function renderHelp(){
+  const f = fmt();
+  let body;
+  if (f.cats){
+    const how = f.h2h ? `Every week you face one opponent. Your team's totals are compared in ${leagueCats().length} categories, and each category is one win. Win the majority and you take the week.`
+      : `Your team's season totals in each of ${leagueCats().length} categories are ranked against every other team. The best total in a category earns the most points, and the most points overall wins the league.`;
+    body = `<p style="margin:0">${how}</p><div class="cat-grid">${leagueCats().map(c => `<div class="cat"><b>${c.label} · ${esc(c.name)}</b><span>${esc(c.tip)}</span></div>`).join("")}</div>
+      <div class="section"><h2>Reading the page</h2>
+      <div class="legend"><span><i style="background:var(--good)"></i>Helps that category</span><span><i style="background:var(--zero)"></i>About average</span><span><i style="background:var(--bad)"></i>Hurts it</span></div>
+      ${f.h2h ? `<p style="margin:0"><b>Punting</b> means ignoring a category on purpose. Give up turnovers, for example, and players who handle the ball a lot become better picks for you. Turn it on in League setup.</p>` : `<p style="margin:0">In roto, every category counts all season, so punting is risky and players who miss games cost you more.</p>`}</div>`;
+  } else {
+    const w = weightsNow();
+    body = `<p style="margin:0">Every stat a player records is worth fantasy points. ${set().preset === "high" ? "In High Score, only each starter's best game of the week counts, so players with big nights are worth more." : "Your team's total each week is what counts, so it doesn't matter how a player gets his points."}</p>
+      <div class="score-table">${STATS.filter(([k]) => w[k]).map(([k,l]) => `<div class="cat"><b>${w[k] > 0 ? "+" : ""}${w[k]}</b><span>${l}</span></div>`).join("")}</div>`;
+  }
+  $("helpBox").innerHTML = `<div class="drawer-top"><h3 id="helpTitle">How ${esc(f.label.toLowerCase())} works</h3><button class="close" type="button" data-close aria-label="Close">×</button></div>${body}
+    <div class="section"><h2>Grades and chances</h2>
+    <p style="margin:0"><b>Grades</b> compare a player with everyone in the draft. <b>A+</b> is first-round value, <b>B</b> is a solid starter, <b>C</b> is bench depth.</p>
+    <p style="margin:0"><b>Chance he's there</b> estimates whether a player will still be available at your next pick, so you know who you can wait on.</p>
+    ${set().live ? `<p style="margin:0"><b>Live draft:</b> when another team picks, type the player's name in the box at the top and press Enter. Made a mistake? Use Undo.</p>` : ""}</div>`;
+}
+
+/* ---------- setup ---------- */
+let D = null;   // draft copy of settings while the setup window is open
+function openSetup(first){
+  D = clone(set());
+  $("setClose").hidden = !!first;
+  $("btnRestart").hidden = !!first || !S.picks.length;
+  fillSetup();
+  $("setModal").classList.add("open"); $("scrim").classList.add("open");
+}
+const resetsPicks = (a, b) => a.teams !== b.teams || a.slot !== b.slot || a.bench !== b.bench || JSON.stringify(a.slots) !== JSON.stringify(b.slots);
+function fillSetup(){
+  $("formatChoices").innerHTML = Object.entries(FORMATS).map(([k,f]) => `<button type="button" class="choice" data-format="${k}" aria-pressed="${D.format===k}"><b>${f.label}</b><span>${f.desc}</span></button>`).join("");
+  $("rotoField").hidden = D.format !== "roto";
+  document.querySelectorAll("#rotoTovSeg button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.tov==="1") === D.rotoTov)));
+  $("pointsField").hidden = D.format !== "points";
+  $("presetChips").innerHTML = Object.entries(PRESETS).map(([k,p]) => `<button type="button" class="chip pick" data-preset="${k}" aria-pressed="${D.preset===k}">${p.label}</button>`).join("");
+  $("presetHint").textContent = PRESETS[D.preset].hint + (D.preset === "custom" ? "" : " Change any number below to make it your own.");
+  const w = D.preset === "custom" ? D.custom : PRESETS[D.preset].w;
+  $("weights").innerHTML = STATS.map(([k,l]) => `<label>${l}<input type="number" step="0.1" data-w="${k}" value="${w[k]}" class="${D.preset==="custom"?"":"preset"}"></label>`).join("");
+  $("optsNone").hidden = true;
+  $("puntField").hidden = !(FORMATS[D.format].cats && FORMATS[D.format].h2h);
+  const puntable = D.format === "h2h8" ? CATS.filter(c=>c.k!=="tov") : CATS;
+  $("puntChips").innerHTML = puntable.map(c => `<button type="button" class="chip punt" data-punt="${c.k}" aria-pressed="${D.punts.includes(c.k)}" title="${esc(c.name)}">${c.label}</button>`).join("");
+  document.querySelectorAll("#draftModeChoices .choice").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.live==="1") === D.live)));
+  $("vTeams").textContent = D.teams; $("vSlot").textContent = D.slot;
+  document.querySelectorAll("#recentSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.recent===D.recent)));
+  $("slotsGrid").innerHTML = [...SLOT_DEFS.map(s => [s.label, SLOT_NAME[s.label], D.slots[s.label] ?? 0]), ["bench","Bench", D.bench]]
+    .map(([k,l,v]) => `<label>${l}<div class="stepper" data-slot="${k}"><button type="button" data-d="-1" aria-label="Fewer">−</button><output>${v}</output><button type="button" data-d="1" aria-label="More">+</button></div></label>`).join("");
+  const first = !S.setupDone, clears = !first && S.picks.length && resetsPicks(D, set());
+  $("btnApply").textContent = first ? "Start draft" : "Save";
+  $("applyNote").textContent = clears ? "Changing teams, draft spot or roster clears the picks so far." : "";
+  $("applyNote").className = "note" + (clears ? " warn" : "");
+}
+function applySetup(){
+  if (D.format === "h2h8") D.punts = D.punts.filter(k => k !== "tov");
+  const clears = resetsPicks(D, set());
+  S.settings = D; S.setupDone = true;
+  if (clears) S.picks = [];
+  prepare(); ui.sort = "value"; ui.sim = ui.many = null; save();
+  $("setModal").classList.remove("open"); if (!$("drawer").classList.contains("open")) $("scrim").classList.remove("open");
+  renderHelp(); render();
+}
+
+/* ---------- wiring ---------- */
+function wire(){
+  document.addEventListener("click", e => {
+    const l = e.target.closest("[data-log]"); if (l){ logPick(Number(l.dataset.log)); return; }
+    const d = e.target.closest("[data-draft]"); if (d){ e.stopPropagation(); draft(Number(d.dataset.draft)); return; }
+    const o = e.target.closest("[data-open]"); if (o){ openDrawer(Number(o.dataset.open)); return; }
+    if (e.target.closest("[data-close]")){ $("helpModal").classList.remove("open"); if (S.setupDone) $("setModal").classList.remove("open"); if (!$("drawer").classList.contains("open") && !document.querySelector(".modal.open")) $("scrim").classList.remove("open"); }
+    if (!e.target.closest(".finder")) $("suggest").hidden = true;
+  });
+  $("scrim").onclick = () => { closeDrawer(); $("helpModal").classList.remove("open"); if (S.setupDone){ $("setModal").classList.remove("open"); $("scrim").classList.remove("open"); } };
+  document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeDrawer(); $("helpModal").classList.remove("open"); if (S.setupDone) $("setModal").classList.remove("open"); if (!document.querySelector(".modal.open")) $("scrim").classList.remove("open"); } });
+  $("btnSim").onclick = simToMine;
+  $("btnUndo").onclick = undo;
+  $("loggerUndo").onclick = undo;
+  $("btnHelp").onclick = () => { renderHelp(); $("helpModal").classList.add("open"); $("scrim").classList.add("open"); };
+  $("btnSettings").onclick = () => openSetup(false);
+  // pick logger
+  $("finder").addEventListener("input", () => { ui.sug = 0; renderSuggest(); });
+  $("finder").addEventListener("keydown", e => {
+    const opts = [...document.querySelectorAll("#suggest [data-log]")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if (!opts.length) return; ui.sug = (ui.sug + (e.key==="ArrowDown"?1:-1) + opts.length) % opts.length; renderSuggest(); }
+    else if (e.key === "Enter"){ e.preventDefault(); if (opts[ui.sug]) logPick(Number(opts[ui.sug].dataset.log)); }
+    else if (e.key === "Escape"){ $("finder").value = ""; $("suggest").hidden = true; }
+  });
+  // board
+  const setView = v => {
+    ui.view = v;
+    [["players","tabPlayers","viewPlayers"],["board","tabBoard","viewBoard"],["season","tabSeason","viewSeason"]].forEach(([k,t,vw]) => { $(t).setAttribute("aria-selected", String(k===v)); $(vw).hidden = k !== v; });
+    render();
+  };
+  $("tabPlayers").onclick = () => setView("players");
+  $("tabBoard").onclick = () => setView("board");
+  $("tabSeason").onclick = () => setView("season");
+  $("posSeg").onclick = e => { const b = e.target.closest("[data-pos]"); if (!b) return; ui.pos = b.dataset.pos; ui.limit = 60; document.querySelectorAll("#posSeg button").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.pos===ui.pos))); render(); };
+  $("search").oninput = e => { ui.q = e.target.value.trim().toLowerCase(); ui.limit = 60; render(); };
+  $("sortBy").onchange = e => { ui.sort = e.target.value; render(); };
+  // setup window
+  $("setModal").addEventListener("click", e => {
+    const t = e.target;
+    const fb = t.closest("[data-format]"); if (fb){ D.format = fb.dataset.format; fillSetup(); return; }
+    const tv = t.closest("[data-tov]"); if (tv){ D.rotoTov = tv.dataset.tov === "1"; fillSetup(); return; }
+    const pr = t.closest("[data-preset]"); if (pr){ D.preset = pr.dataset.preset; fillSetup(); return; }
+    const pu = t.closest("[data-punt]"); if (pu){ const k = pu.dataset.punt; if (D.punts.includes(k)) D.punts.splice(D.punts.indexOf(k),1); else if (D.punts.length < 3) D.punts.push(k); fillSetup(); return; }
+    const lv = t.closest("[data-live]"); if (lv){ D.live = lv.dataset.live === "1"; fillSetup(); return; }
+    const rc = t.closest("[data-recent]"); if (rc){ D.recent = rc.dataset.recent; fillSetup(); return; }
+    const sb = t.closest(".stepper button"); if (sb){
+      const st = sb.closest(".stepper"), d = Number(sb.dataset.d);
+      if (st.dataset.step === "teams"){ D.teams = Math.min(16, Math.max(6, D.teams + d)); D.slot = Math.min(D.slot, D.teams); }
+      else if (st.dataset.step === "slot") D.slot = Math.min(D.teams, Math.max(1, D.slot + d));
+      else if (st.dataset.slot === "bench") D.bench = Math.min(10, Math.max(0, D.bench + d));
+      else if (st.dataset.slot){ const k = st.dataset.slot; D.slots[k] = Math.min(6, Math.max(0, D.slots[k] + d)); if (!Object.values(D.slots).some(v=>v>0)) D.slots[k] = 1; }
+      fillSetup();
+    }
+  });
+  $("weights").addEventListener("input", e => {
+    const k = e.target.dataset.w; if (!k) return;
+    if (D.preset !== "custom"){   // editing any value starts a custom copy of the current preset
+      D.custom = { ...PRESETS[D.preset].w }; D.preset = "custom";
+      document.querySelectorAll("#presetChips [data-preset]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.preset==="custom")));
+      $("presetHint").textContent = PRESETS.custom.hint;
+      document.querySelectorAll("#weights input").forEach(i => i.classList.remove("preset"));
+    }
+    const v = parseFloat(e.target.value); D.custom[k] = isFinite(v) ? v : 0;
+  });
+  $("btnApply").onclick = applySetup;
+  $("btnRestart").onclick = () => { S.picks = []; ui.sim = ui.many = null; save(); $("setModal").classList.remove("open"); $("scrim").classList.remove("open"); render(); };
+}
+
+async function start(){
+  wire();
+  try { const res = await fetch("nba.json"); if (!res.ok) throw new Error("HTTP " + res.status); DATA = await res.json(); }
+  catch(err){ $("hero").innerHTML = `<p style="color:var(--bad)">Couldn't load the player list (${esc(err.message)}). Reload the page to try again.</p>`; return; }
+  prepare();
+  if (S.picks.some(k => !P[k.id])) S.picks = [];
+  renderHelp(); render();
+  if (!S.setupDone) openSetup(true);
+}
+start();
+</script>
 </body>
 </html>

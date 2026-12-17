@@ -12,6 +12,15 @@ Your fantasy draft helper: players ranked by projected value and the best pick, 
 | `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` | Android home-screen and installed-app icons (via `manifest.webmanifest`) |
 | `og.png` | The preview card when the link is shared (1200 × 630) |
 
-`index.html` is a placeholder with every tag already wired up. When you build the real page, keep the `<head>` lines between the comments so the tab icon, home-screen icon and link preview keep working.
+`index.html` is the NBA draft helper. Keep the icon and link-preview lines at the top of its `<head>` so the tab icon, home-screen icon and link preview keep working.
+
+## Data
+
+| File | What it is |
+|---|---|
+| `nba.json` | Player stats, last 15 games, positions and injuries, loaded by the page |
+| `tools/build_nba.py` | Rebuilds `nba.json` from the open ESPN data at sportsdataverse (stats, injury report, depth charts) |
+
+Player headshots load straight from ESPN's image server by player ID; none are stored here. If a photo doesn't load, the page shows the player's initials in the same circle.
 
 Brand colours: background `#1E1036`, purple `#7B3FE4`, gold accent `#F5B400`.
