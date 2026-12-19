@@ -99,7 +99,7 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ---------- layout ---------- */
 main { display: grid; grid-template-columns: 400px minmax(0,1fr); gap: 20px; padding: 20px 24px 48px; align-items: start; }
-@media (max-width: 980px) { main { grid-template-columns: 1fr; } .bar { grid-template-columns: 1fr; gap: 12px; } .progress { justify-self: stretch; max-width: none; } }
+@media (max-width: 1220px) { main { grid-template-columns: 1fr; } .bar { grid-template-columns: 1fr; gap: 12px; } .progress { justify-self: stretch; max-width: none; } }
 .col { display: grid; gap: 20px; min-width: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0; }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; min-height: 28px; }
@@ -133,11 +133,13 @@ td .elig .pos, .meta .elig .pos { width: 24px; }
 .inj-card b { font-size: 14px; }
 .grade { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 24px; border-radius: 7px; font-size: 12px; font-weight: 800; background: var(--soft); color: var(--brand); border: 1px solid var(--line); flex: none; }
 .grade.top { background: var(--brand); color: #fff; border-color: var(--brand); }
-.reasons { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; grid-auto-rows: minmax(24px, auto); min-height: 104px; align-content: start; }
-.reasons li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; font-size: 14px; }
+.reasons { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; grid-template-rows: repeat(3, 40px); height: 136px; align-content: start; }
+.reasons li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; font-size: 14px; line-height: 20px; height: 40px; }
 .reasons .ic { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--soft); color: var(--brand); font-size: 13px; font-weight: 800; }
 .reasons .ic.warn { background: var(--bad-2); color: var(--bad); }
-.hero-actions { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.hero-actions { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; min-height: 48px; }
+#hero .hero-actions { height: 48px; }
+#hero .meta { flex-wrap: nowrap; white-space: nowrap; }
 .hero-actions .btn-primary { padding: 12px 16px; font-size: 15px; }
 .odds { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 .alts { margin-top: 18px; border-top: 1px solid var(--line); }
@@ -164,13 +166,15 @@ td .elig .pos, .meta .elig .pos { width: 24px; }
 
 /* ---------- charts ---------- */
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+#hero .chart svg, #team .chart svg { max-width: 380px; }
+@media (max-width: 1220px) and (min-width: 821px) { main > .col:first-child { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; } }
 .chart text { font-family: var(--font); }
 .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); align-items: center; flex-wrap: wrap; min-height: 20px; }
 .legend.off { visibility: hidden; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .stack { display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: var(--zero); }
 .stack i { display: block; height: 100%; }
-.stack-legend { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 16px; margin-top: 12px; font-size: 13px; }
+.stack-legend { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 19px; gap: 6px 16px; margin-top: 12px; font-size: 13px; height: 94px; align-content: start; }
 .stack-legend span { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; }
 .stack-legend i { width: 10px; height: 10px; border-radius: 3px; }
 .stack-legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -189,6 +193,33 @@ td .elig .pos, .meta .elig .pos { width: 24px; }
 .big-num { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
 .big-num b { font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 
+/* ---------- my team ---------- */
+.mine-sec { display: grid; gap: 10px; padding: 18px 0; border-top: 1px solid var(--line); }
+.mine-sec:first-child { border-top: 0; padding-top: 0; }
+.mine-sec h2 { margin: 0; }
+.mine-sec .sub { margin: -4px 0 4px; }
+.weakline { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; min-height: 26px; overflow-x: auto; }
+.mrow { display: grid; align-items: center; gap: 10px; height: 60px; padding: 0 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.mrow.roster-row { grid-template-columns: 52px 36px minmax(150px,1fr) 104px 34px 140px 120px; }
+.mrow .fpbar { width: 100%; }
+.mrow.fa-row { grid-template-columns: 36px minmax(150px,1fr) 34px 190px minmax(150px,220px); }
+.mrow.tr-row { grid-template-columns: 36px minmax(140px,1fr) 18px 36px minmax(140px,1fr) 60px 170px; gap: 8px; }
+.mrow.empty { color: var(--muted); font-size: 13px; grid-template-columns: 1fr; border-style: dashed; }
+.mrow .slotlbl { display: inline-flex; align-items: center; justify-content: center; height: 22px; border-radius: 6px; background: var(--zero); color: var(--muted); font-size: 11px; font-weight: 800; }
+.mrow .slotlbl.ir { background: var(--bad-2); color: var(--bad); }
+.mrow .swap { color: var(--muted); font-size: 16px; text-align: center; }
+.mrow .who2 { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.mrow .who2 b { display: block; color: var(--ink); font-size: 13px; }
+.dchips { display: flex; gap: 4px; flex-wrap: nowrap; white-space: nowrap; }
+.chip-up, .chip-down { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+.chip-up { background: var(--soft); color: var(--good); } .chip-down { background: var(--bad-2); color: var(--bad); }
+.playbar { display: grid; grid-template-columns: minmax(0,1fr) 40px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.playbar div { height: 8px; border-radius: 4px; background: var(--zero); overflow: hidden; } .playbar i { display: block; height: 100%; background: var(--good-2); }
+.mine-list { display: grid; gap: 6px; overflow-x: auto; }
+.mine-list > * { min-width: 640px; }
+.sim-prog { height: 6px; border-radius: 3px; background: var(--zero); overflow: hidden; width: 160px; }
+.sim-prog i { display: block; height: 100%; width: 0; background: var(--brand); }
+
 /* ---------- board ---------- */
 .tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
 .tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 9px; font-size: 13px; }
@@ -201,7 +232,16 @@ td .elig .pos, .meta .elig .pos { width: 24px; }
 .seg button { border: 0; border-radius: 0; padding: 0 14px; background: var(--surface); font-size: 13px; min-width: 64px; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; container-type: inline-size; container-name: tbl; }
+.cw-rank { width: 44px; } .cw-pos { width: 120px; } .cw-grade { width: 64px; } .cw-stat { width: 240px; } .cw-odds { width: 150px; } .cw-btn { width: 96px; }
+.sm-only { display: none; }
+@container tbl (max-width: 919px) {
+  .table-wrap table { min-width: 698px; }
+  .cw-rank { width: 36px; } .cw-pos { width: 112px; } .cw-grade { width: 52px; } .cw-stat { width: 128px; } .cw-odds { width: 84px; } .cw-btn { width: 80px; }
+  .lg-only { display: none !important; } .sm-only { display: inline; }
+  .table-wrap .strip { grid-template-columns: repeat(9, 10px); gap: 2px; } .table-wrap .strip i { width: 10px; height: 22px; border-radius: 3px; }
+  td .fpbar { width: 100%; }
+}
 table { width: 100%; border-collapse: collapse; min-width: 920px; table-layout: fixed; }
 .star { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--brand); color: #fff; vertical-align: middle; }
 .star svg { width: 14px; height: 14px; display: block; }
@@ -315,7 +355,8 @@ details summary { cursor: pointer; font-weight: 700; font-size: 13px; }
 .sim-empty { display: grid; gap: 12px; justify-items: start; max-width: 520px; padding: 24px 0; }
 .sim-empty h3 { font-size: 20px; font-weight: 800; }
 .sim-empty p { margin: 0; color: var(--muted); }
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.sim-actions button { min-width: 0; }
 .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
 .kpi b { font-size: 26px; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
 .kpi span { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -375,6 +416,7 @@ table.standings { min-width: 0; }
         <div class="tabs" role="tablist">
           <button type="button" role="tab" id="tabPlayers" aria-selected="true">Players</button>
           <button type="button" role="tab" id="tabBoard" aria-selected="false">Draft board</button>
+          <button type="button" role="tab" id="tabMine" aria-selected="false">My team</button>
           <button type="button" role="tab" id="tabSeason" aria-selected="false">Season</button>
         </div>
         <div class="legend" id="legend"></div>
@@ -392,6 +434,7 @@ table.standings { min-width: 0; }
         </table></div>
       </div>
       <div id="viewBoard" class="view" hidden><div class="dboard" id="dboard"></div></div>
+      <div id="viewMine" class="view" hidden></div>
       <div id="viewSeason" class="view" hidden></div>
     </section>
   </div>
@@ -512,7 +555,7 @@ const POS_PLURAL = { PG:"Point guards", SG:"Shooting guards", SF:"Small forwards
 const SLOT_DEFS = [ { label:"PG", accepts:["PG"] }, { label:"SG", accepts:["SG"] }, { label:"SF", accepts:["SF"] }, { label:"PF", accepts:["PF"] }, { label:"C", accepts:["C"] },
   { label:"G", accepts:["PG","SG"] }, { label:"F", accepts:["SF","PF"] }, { label:"UTIL", accepts:["PG","SG","SF","PF","C"] } ];
 const SLOT_NAME = { PG:"Point guard", SG:"Shooting guard", SF:"Small forward", PF:"Power forward", C:"Center", G:"Guard (PG/SG)", F:"Forward (SF/PF)", UTIL:"Utility (any)" };
-const DEFAULTS = { format:"h2h9", rotoTov:true, preset:"espn", custom:{ ...PRESETS.custom.w }, live:true, teams:10, slot:4, punts:[], recent:"normal", slots:{ PG:1, SG:1, SF:1, PF:1, C:1, G:1, F:1, UTIL:3 }, bench:3 };
+const DEFAULTS = { format:"h2h9", rotoTov:true, preset:"espn", custom:{ ...PRESETS.custom.w }, live:true, teams:10, slot:4, punts:[], recent:"normal", slots:{ PG:1, SG:1, SF:1, PF:1, C:1, G:1, F:1, UTIL:3 }, bench:3, ir:1 };
 const RECENT_W = { less:{ s:.55, r:.05, l:.40 }, normal:{ s:.55, r:.20, l:.25 }, more:{ s:.45, r:.40, l:.15 } };
 const STORE = "commissioner-nba-v3";
 
@@ -636,12 +679,17 @@ function prepare(){
     const p = { id:i, espn:d.id, name:d.name, team:d.team, pos:d.pos, elig:d.elig || [d.pos], gp:d.gp, tgp:d.tgp, min:d.min, s:d.s, r:d.r, l:d.l, lgp:d.lgp, log:d.log, inj:d.inj, outDays:d.outDays||0 };
     p.proj = project(p);
     // how often he tends to play: this season's share of games, blended with last season's when we have it
-    const thisSeason = Math.min(1, Math.max(.1, (p.gp + 2*.85) / (p.tgp + 2)));
-    const wThis = Math.min(.65, p.tgp/30);   // this season counts for more as games pile up
-    p.health = p.l ? (1-wThis)*Math.min(1, p.lgp/82) + wThis*thisSeason : thisSeason;
+    // How often he'll play from here on. Games already missed this season are mostly one injury, and today's
+    // injury report already covers what's left of it, so they count lightly. The steadier signal is how often
+    // he played last season, pulled toward a typical 88% so one bad year doesn't define him.
+    const thisSeason = Math.min(1, (p.gp + 4*.88) / (p.tgp + 4));
+    const hist = p.l ? Math.min(.97, (p.lgp + 20*.88) / 102) : null;
+    p.health = Math.max(.15, hist != null ? .9*hist + .1*thisSeason : (p.gp + 10*.88) / (p.tgp + 10));
     p.outGames = gamesOut(p);                                              // games he's expected to miss from today's injury report
     const left = Math.max(10, 82 - p.tgp);
-    p.avail = Math.max(0, p.health * (1 - Math.min(1, p.outGames / left)));
+    // with an IR spot you can stash a player who's out and use a fill-in, so his missed games cost about half as much
+    p.irOk = (st.ir||0) > 0 && !!p.inj && p.inj.status === "Out" && p.outGames >= 1;
+    p.avail = Math.max(0, p.health * (1 - (p.irOk ? .5 : 1) * Math.min(1, p.outGames / left)));
     p.history = injuryHistory(p);
     const dds = d.log.map(g => gameDD(statObj(g.slice(1))));
     p.dd = mean(dds.map(x=>x[0])); p.td = mean(dds.map(x=>x[1]));
@@ -823,7 +871,7 @@ function reasonsFor(r, A){
     if (helps.length) out.push({ ic:"+", t:`Boosts your weak spots: ${helps.map(c=>c.name.toLowerCase()).join(" and ")}` });
   }
   if (p.inj && p.outGames >= 1) out.push({ ic:"!", t:`${p.inj.status === "Out" ? "Out" : "Day-to-day"} (${p.inj.type.toLowerCase()})${p.inj.ret ? `, expected back around ${fmtDate(p.inj.ret)}` : ""}`, warn:true });
-  if (r.cover) out.push({ ic:"+", t:`Backup ${POS_NAME[r.cover.pos].toLowerCase()}: covers for ${r.cover.who.name} when he sits` });
+  if (r.cover) out.push({ ic:"+", t:`Backup ${POS_NAME[r.cover.pos].toLowerCase()}: covers for ${nameParts(r.cover.who.name)[1]} when he sits` });
   if (r.lastOfGrade) out.push({ ic:"!", t:`Last ${p.grade} ${POS_NAME[p.pos].toLowerCase()} available` });
   else if (A.after!=null && r.drop > 1.2*U) out.push({ ic:"!", t:`${POS_PLURAL[p.pos]} will thin out before your next pick` });
   if (p.trend > (isCats() ? 1.2 : .12)) out.push({ ic:"↑", t:"Playing better over his last 10 games" });
@@ -834,25 +882,25 @@ function reasonsFor(r, A){
   } else if (set().preset === "high"){
     out.push({ ic:"●", t:`Big nights reach about ${Math.round(p.fpg + 0.9*p.fpSwing)} points` });
   } else out.push({ ic:"●", t:`About ${Math.round(p.fpg)} fantasy points a game` });
-  if (p.history) out.push({ ic:"!", t:p.history, warn:true });
+  if (p.history) out.push({ ic:"!", t:p.historyShort, warn:true });
   else if (p.health < .7 && !p.inj) out.push({ ic:"!", t:`Has missed games: played ${Math.round(p.gp/p.tgp*100)}% so far`, warn:true });
-  if (p.elig.length >= 3) out.push({ ic:"●", t:`Plays ${eligSorted(p).join(", ")}, so he's easy to fit in your lineup` });
+  if (p.elig.length >= 3) out.push({ ic:"●", t:`Plays ${eligSorted(p).join(", ")}: easy to fit in your lineup` });
   // when the suggestion isn't the top-ranked player on the board, say why
   if (r === A.rows[0]){
     const best = [...A.rows].sort((a,b)=>b.vorp-a.vorp)[0];
     if (best && best.p.id !== p.id){
-      const last = p.name.split(" ").slice(-1)[0];
+      const last = nameParts(p.name)[1], bLast = nameParts(best.p.name)[1];
       const later = A.after != null ? survive(best.p.adp, A.decision+2, A.after+1) : 0;
       let why;
-      if (A.decision !== A.cur && (best.surv ?? 1) < .5) why = `He'll likely be gone before your pick (${Math.round((best.surv??0)*100)}% chance he lasts).`;
+      if (A.decision !== A.cur && (best.surv ?? 1) < .5) why = `Likely gone before your pick (${Math.round((best.surv??0)*100)}% he lasts).`;
       else if (best.need < .9) why = "He wouldn't make your starting lineup.";
-      else if (later >= .5) why = `He'll likely still be there at your next pick (${Math.round(later*100)}%).`;
+      else if (later >= .5) why = `Likely still there next pick (${Math.round(later*100)}%).`;
       else if (r.fit - best.fit > .15) why = `${last} helps your weak categories more.`;
-      else if (best.p.inj && best.p.outGames >= 3) why = `He's injured and expected to miss about ${Math.round(best.p.outGames)} games.`;
+      else if (best.p.inj && best.p.outGames >= 3) why = `Injured, out about ${Math.round(best.p.outGames)} more games.`;
       else if (r.cover) why = `You need a backup ${POS_NAME[r.cover.pos].toLowerCase()}.`;
       else if (r.drop > best.drop) why = `${POS_PLURAL[p.pos]} will run out sooner.`;
       else why = `It's close, and ${last} fits your roster better.`;
-      out.unshift({ ic:"?", t:`Why not ${best.p.name}? ${why}` });
+      out.unshift({ ic:"?", t:`Why not ${bLast}? ${why}` });
     }
   }
   return out.slice(0,3);
@@ -961,6 +1009,7 @@ function injuryHistory(p){
   if (p.l && p.lgp < 60) notes.push(`played ${p.lgp} of 82 games last season`);
   if (p.outDays >= 14) notes.push(`listed as out for ${p.outDays} days so far this season`);
   if (!notes.length) return null;
+  p.historyShort = "Injury history: " + [p.l && p.lgp < 60 ? `${p.lgp} of 82 games last season` : null, p.outDays >= 14 ? `out ${p.outDays} days this season` : null].filter(Boolean).join(", ");
   const t = notes.join(" and ");
   return "Injury history: " + t + ".";
 }
@@ -1000,7 +1049,7 @@ function render(){
     : `<span><i style="background:var(--brand)"></i>Fantasy points a game</span>`;
   $("legend").classList.toggle("off", ui.view !== "players");
   renderLogger(A); renderHero(A); renderTeam(A);
-  if (ui.view === "players") renderTable(A); else if (ui.view === "board") renderBoard(A); else renderSeason(A);
+  if (ui.view === "players") renderTable(A); else if (ui.view === "board") renderBoard(A); else if (ui.view === "mine") renderMine(A); else renderSeason(A);
   if (ui.open != null) openDrawer(ui.open, A);
 }
 
@@ -1042,7 +1091,7 @@ function renderHero(A){
   el.innerHTML = `
     <div class="card-head"><h2>${mineNow ? "Your best pick" : "Best pick when you're up"}</h2>${gradeTag(p.grade)}</div>
     <div class="who-lg" style="margin:2px 0 8px">${face(p, 56)}<div>${heroName(p)}
-    <div class="meta">${eligTags(p)}<span>·</span><span>${esc(p.team)}</span><span>·</span><span>${p.min} min a game</span>${injTag(p)}</div></div></div>
+    <div class="meta">${eligTags(p)}<span>·</span><span>${esc(p.team)}</span><span>·</span><span>${Math.round(p.min)} min</span>${injTag(p)}</div></div></div>
     <ul class="reasons">${reasonsFor(top, A).map(x => `<li><span class="ic ${x.warn?"warn":""}">${x.ic}</span><span>${esc(x.t)}</span></li>`).join("")}</ul>
     ${profileChart(p)}
     <div class="hero-actions" style="margin-top:16px">
@@ -1060,11 +1109,10 @@ function renderHero(A){
 
 function renderTeam(A){
   const el = $("team"), mine = A.mine;
-  const { bySlot } = assignStarters(mine, A.slots);
-  const starting = new Set(bySlot.filter(Boolean).map(p=>p.id));
-  const bench = mine.filter(p=>!starting.has(p.id)).sort((a,b)=>b.value-a.value);
+  const { bySlot, bench, ir } = lineupOf(mine);
   const slots = A.slots.map((s,i) => ({ label:s.label, p:bySlot[i] }));
   for (let i=0;i<set().bench;i++) slots.push({ label:"BN", p:bench[i]||null });
+  for (let i=0;i<(set().ir||0);i++) slots.push({ label:"IR", p:ir[i]||null });
   let chart;
   if (!mine.length) chart = `<div class="empty-note">Draft a player to see ${isCats() ? "where your team is strong and weak" : "how many points your lineup projects"}.</div>`;
   else if (isCats()){
@@ -1088,6 +1136,118 @@ function renderTeam(A){
       return `<div class="slot ${s.p?"":"empty"}"><span class="nm2" ${s.p?`data-open="${s.p.id}"`:""}><span class="n1"><span class="lbl">${s.label}</span>${esc(f)}${s.p ? injTag(s.p) : ""}</span><span class="n2">${esc(l)}</span></span></div>`; }).join("")}</div>`;
 }
 
+/* ---------- my team: full roster, weak spots, pickups and trade ideas ---------- */
+/* split a roster into IR (players who are out, up to your IR spots), starters by slot, and bench */
+function lineupOf(roster){
+  const ir = [...roster].filter(p => p.irOk).sort((a,b)=>b.outGames-a.outGames).slice(0, set().ir||0);
+  const irIds = new Set(ir.map(p=>p.id)), active = roster.filter(p => !irIds.has(p.id));
+  const { bySlot } = assignStarters(active, starterSlots());
+  const st = new Set(bySlot.filter(Boolean).map(p=>p.id));
+  return { ir, active, bySlot, bench: active.filter(p=>!st.has(p.id)).sort((a,b)=>b.value-a.value) };
+}
+/* extra credit for helping where your team trails the league (never a penalty, so stars stay stars) */
+function catWeights(team){
+  const w = {}; activeCats().forEach(c => w[c.k] = 0);
+  if (!isCats() || rosterOf(team).length < 2) return w;
+  const mp = teamProfile(team), lg = leagueAvgProfile();
+  activeCats().forEach(c => w[c.k] = .6 * Math.min(1, Math.max(0, (lg[c.k] - mp[c.k]) / 2)));
+  return w;
+}
+const playUnit = p => isCats() ? 0.2 + 0.8*p.avail : p.avail;
+function teamScore(roster, w){
+  const { bySlot, bench } = lineupOf(roster);
+  const u = p => (isCats() ? activeCats().reduce((a,c)=>a + p.z[c.k] + w[c.k]*Math.max(0, p.z[c.k]), 0) : p.fpg) * playUnit(p);
+  return bySlot.filter(Boolean).reduce((a,p)=>a+u(p),0) + 0.2*bench.reduce((a,p)=>a+u(p),0);
+}
+/* plain-language change between two players: categories that move, or points a night */
+function deltaChips(give, get){
+  if (!isCats() && !give) return `<span class="chip-up">${get.fpg.toFixed(1)} pts a game</span>`;
+  if (!isCats()){ const d = (get ? get.fpg*get.avail : 0) - (give ? give.fpg*give.avail : 0); return `<span class="${d>=0?"chip-up":"chip-down"}">${d>=0?"+":"−"}${Math.abs(d).toFixed(1)} pts a night</span>`; }
+  const diff = activeCats().map(c => ({ c, d: (get ? get.z[c.k] : 0) - (give ? give.z[c.k] : 0) })).filter(x => Math.abs(x.d) >= .5).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3);
+  if (!give){ const up = diff.filter(x => x.d > 0); return up.length ? up.map(x => `<span class="chip-up" title="${esc(x.c.name)}">+${x.c.label}</span>`).join("") : `<span class="sub">Depth</span>`; }
+  if (!diff.length) return `<span class="sub">About even</span>`;
+  return diff.sort((a,b)=>b.d-a.d).map(x => `<span class="${x.d>0?"chip-up":"chip-down"}" title="${esc(x.c.name)}">${x.d>0?"+":"−"}${x.c.label}</span>`).join("");
+}
+function weakSpots(team){
+  const mine = rosterOf(team);
+  if (!mine.length) return [];
+  if (isCats()){
+    const mp = teamProfile(team), lg = leagueAvgProfile();
+    return activeCats().map(c => ({ label:c.label, name:c.name, g: mp[c.k]-lg[c.k] })).filter(x => x.g < -.5).sort((a,b)=>a.g-b.g).slice(0,3);
+  }
+  const slots = starterSlots(), mineL = lineupOf(mine).bySlot;
+  const lineups = Array.from({length:set().teams}, (_,t) => lineupOf(rosterOf(t)).bySlot);
+  const avg = slots.map((_,i) => mean(lineups.map(b => (b[i]?.fpg) || 0)));
+  return slots.map((sl,i) => ({ label: sl.label, name: SLOT_NAME[sl.label] || sl.label, g: ((mineL[i]?.fpg)||0) - avg[i] })).filter(x => x.g < -2).sort((a,b)=>a.g-b.g).slice(0,3);
+}
+function pickups(A, n = 4){
+  const mine = rosterOf(me()), w = catWeights(me()), base = teamScore(mine, w);
+  const open = rosterSize() - lineupOf(mine).active.length;
+  const cands = [...A.avail].sort((a,b)=>b.value-a.value).slice(0, 80);
+  // only your least valuable players are realistic drops
+  const drops = mine.filter(p => !lineupOf(mine).ir.some(x=>x.id===p.id)).sort((a,b)=>a.draftValue-b.draftValue).slice(0, 3);
+  const out = [];
+  for (const p of cands){
+    let best = null;
+    if (open > 0) best = { drop:null, gain: teamScore([...mine, p], w) - base };
+    for (const d of drops){ const g = teamScore([...mine.filter(x=>x.id!==d.id), p], w) - base; if (!best || g > best.gain) best = { drop:d, gain:g }; }
+    if (best && best.gain > 0) out.push({ p, ...best });
+  }
+  out.sort((a,b)=>b.gain-a.gain);
+  // fill the list with the best players left, so there's always someone to keep an eye on
+  for (const p of cands){ if (out.length >= n) break; if (!out.some(x=>x.p.id===p.id)) out.push({ p, drop:null, gain:0, watch:true }); }
+  return out.slice(0, n);
+}
+function tradeIdeas(n = 3){
+  const mine = rosterOf(me()), w = catWeights(me()), base = teamScore(mine, w), out = [], TU = isCats() ? 1 : 3;   // TU: about one category's worth, or 3 points a night
+  const myIr = new Set(lineupOf(mine).ir.map(p=>p.id));
+  for (let t=0; t<set().teams; t++){
+    if (t === me()) continue;
+    const theirs = rosterOf(t), tw = catWeights(t), tBase = teamScore(theirs, tw);
+    for (const g of mine){ if (myIr.has(g.id)) continue;
+      for (const r of theirs){
+        const big = Math.max(Math.abs(g.draftValue), Math.abs(r.draftValue), unit());
+        if (Math.abs(g.draftValue - r.draftValue) > .15*big) continue;                    // keep it fair on paper
+        const myGain = teamScore([...mine.filter(x=>x.id!==g.id), r], w) - base;
+        if (myGain <= .1*TU) continue;
+        const theirGain = teamScore([...theirs.filter(x=>x.id!==r.id), g], tw) - tBase;
+        if (theirGain < -.4*TU) continue;                                              // they'd say no
+        out.push({ t, give:g, get:r, myGain, theirGain, fair: 1 - Math.abs(g.draftValue - r.draftValue)/big });
+      }
+    }
+  }
+  out.sort((a,b)=>b.myGain - a.myGain);
+  const used = new Set(), pick = [];
+  for (const x of out){ const k1 = "g"+x.give.id, k2 = "r"+x.get.id; if (used.has(k1) || used.has(k2)) continue; used.add(k1); used.add(k2); pick.push(x); if (pick.length >= n) break; }
+  return pick;
+}
+const lastName = p => nameParts(p.name)[1];
+function renderMine(A){
+  const el = $("viewMine"), mine = rosterOf(me());
+  if (!mine.length){ el.innerHTML = `<div class="sim-empty"><h3>Your team shows up here</h3><p>Draft or log your first player to see your full roster, your weakest spots, free agents to pick up and trade ideas.</p></div>`; return; }
+  const L = lineupOf(mine), slots = starterSlots();
+  const rows = slots.map((sl,i) => ({ lbl: sl.label, p: L.bySlot[i] }));
+  for (let i=0;i<set().bench;i++) rows.push({ lbl:"BN", p: L.bench[i] || null });
+  for (let i=0;i<(set().ir||0);i++) rows.push({ lbl:"IR", p: L.ir[i] || null, ir:true });
+  const statCell = p => isCats() ? strip(p, true) : fpBar(p);
+  const plays = p => { const v = Math.round(p.avail*100); return `<div class="playbar" title="Expected to play about ${v}% of the games left"><div><i style="width:${v}%"></i></div><span class="num">${v}%</span></div>`; };
+  const weak = weakSpots(me());
+  const fa = pickups(A), tr = tradeIdeas();
+  const faNote = A.done ? "Players nobody drafted who would help you most, and who you'd drop for them." : "Players still on the board who would help you most. Once the draft ends, these are your free agents.";
+  el.innerHTML = `
+    <div class="mine-sec"><h2>Weakest spots</h2>
+      <div class="weakline">${weak.length ? weak.map(x => `<span class="badge warn" title="${esc(x.name)}">${isCats() ? "Weak" : "Thin"}: ${esc(x.label)}</span>`).join("") : `<span class="badge">No big weak spots right now</span>`}</div></div>
+    <div class="mine-sec"><h2>Your roster</h2><p class="sub">Starters, bench and IR. Players who are out move to IR so they don't take a bench spot.</p>
+      <div class="mine-list">${rows.map(r => r.p ? `<div class="mrow roster-row"><span class="slotlbl ${r.ir?"ir":""}">${r.lbl}</span>${face(r.p)}${nameBlock(r.p, injTag(r.p))}${eligTags(r.p)}${gradeTag(r.p.grade)}${statCell(r.p)}${plays(r.p)}</div>`
+        : `<div class="mrow roster-row"><span class="slotlbl ${r.ir?"ir":""}">${r.lbl}</span><span></span><span class="sub">Open</span><span></span><span></span><span></span><span></span></div>`).join("")}</div></div>
+    <div class="mine-sec"><h2>Pickups</h2><p class="sub">${faNote}</p>
+      <div class="mine-list">${fa.length ? fa.map(x => `<div class="mrow fa-row">${face(x.p)}${nameBlock(x.p, injTag(x.p))}${gradeTag(x.p.grade)}<span class="dchips">${deltaChips(x.drop, x.p)}</span><span class="who2">${x.watch ? `Not a clear upgrade<b>Worth watching</b>` : x.drop ? `Drop · ${esc(nameParts(x.drop.name)[0])}<b>${esc(lastName(x.drop))}</b>` : `Add to your bench<b>Open spot</b>`}</span></div>`).join("")
+        : `<div class="mrow empty">No pickup beats anyone on your roster right now.</div>`}</div></div>
+    <div class="mine-sec"><h2>Trade ideas</h2><p class="sub">Swaps of about equal value that shore up your weak spots without hurting the other team much.</p>
+      <div class="mine-list">${tr.length ? tr.map(x => `<div class="mrow tr-row">${face(x.give)}<span class="who2">Give · ${esc(nameParts(x.give.name)[0])}<b>${esc(lastName(x.give))}</b></span><span class="swap" aria-hidden="true">⇄</span>${face(x.get)}<span class="who2">Get · ${esc(nameParts(x.get.name)[0])}<b>${esc(lastName(x.get))}</b></span><span class="who2">${teamName(x.t)}</span><span class="dchips">${deltaChips(x.give, x.get)}</span></div>`).join("")
+        : `<div class="mrow empty">${A.cur < set().teams*3 ? "Trade ideas show up once teams have a few players." : "No fair swap clearly helps you right now."}</div>`}</div></div>`;
+}
+
 const SORTS = () => [
   ["value","Overall rank"], ["best","Best for your next pick"],
   ...(isCats() ? leagueCats().map(c => [c.k, `Most help in ${c.label}`]) : [["fp","Fantasy points a game"]]),
@@ -1099,9 +1259,9 @@ function renderTable(A){
   $("sortBy").innerHTML = SORTS().map(([v,l]) => `<option value="${v}" ${v===ui.sort?"selected":""}>${esc(l)}</option>`).join("");
   const nextLbl = A.survTo==null ? "Chance he's there" : "There at your next pick";
   const statHead = isCats()
-    ? `<th style="width:240px"><div class="strip-head" style="grid-template-columns:repeat(${leagueCats().length},22px)">${leagueCats().map(c => `<span class="${catOff(c.k)?"off":""}" title="${esc(c.name)}">${c.label}</span>`).join("")}</div></th>`
-    : `<th style="width:240px">Fantasy pts a game</th>`;
-  $("thead").innerHTML = `<th class="r" style="width:44px">#</th><th>Player</th><th style="width:120px">Pos</th><th class="c" style="width:64px">Grade</th>${statHead}<th style="width:150px">${nextLbl}</th><th style="width:96px"></th>`;
+    ? `<th class="cw-stat"><div class="strip-head lg-only" style="grid-template-columns:repeat(${leagueCats().length},22px)">${leagueCats().map(c => `<span class="${catOff(c.k)?"off":""}" title="${esc(c.name)}">${c.label}</span>`).join("")}</div><span class="sm-only">Categories</span></th>`
+    : `<th class="cw-stat"><span class="lg-only">Fantasy pts a game</span><span class="sm-only">Pts a game</span></th>`;
+  $("thead").innerHTML = `<th class="r cw-rank">#</th><th>Player</th><th class="cw-pos">Pos</th><th class="c cw-grade">Grade</th>${statHead}<th class="cw-odds"><span class="lg-only">${nextLbl}</span><span class="sm-only" title="${nextLbl}">Lasts</span></th><th class="cw-btn"></th>`;
   $("boardNote").innerHTML = ui.sort === "value" ? `Ranked by overall value. <span class="star sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z" fill="currentColor"/></svg></span> Our pick also weighs your roster needs and who should last to your next pick.` : ui.sort === "best" ? "Ranked by what fits your team best at your next pick." : "&nbsp;";
   let rows = A.rows.filter(r => (ui.pos==="ALL" || r.p.elig.includes(ui.pos)) && (!ui.q || r.p.name.toLowerCase().includes(ui.q)));
   const sorters = { best:(a,b)=>b.score-a.score, value:(a,b)=>b.vorp-a.vorp, fp:(a,b)=>b.p.fpg-a.p.fpg };
@@ -1117,7 +1277,7 @@ function renderTable(A){
       <td><div class="who">${face(p)}${nameBlock(p, injTag(p))}</div></td>
       <td>${eligTags(p)}</td><td class="c">${gradeTag(p.grade)}</td>
       <td>${isCats() ? strip(p) : fpBar(p)}</td>
-      <td>${s==null ? "–" : `<span class="dot">${ring(s, 26)}<span>${chanceText(s)}</span></span>`}</td>
+      <td>${s==null ? "–" : `<span class="dot" title="${Math.round(s*100)}% chance he's there">${ring(s, 26)}<span class="lg-only">${chanceText(s)}</span><span class="sm-only num">${Math.round(s*100)}%</span></span>`}</td>
       <td class="r">${btn ? `<button class="btn-sm ${mineNow?"btn-primary":""}" type="button" data-draft="${p.id}" title="${btnTitle}">${btn}</button>` : ""}</td></tr>`;
   }).join("") + (total > rows.length ? `<tr class="more-row"><td colspan="7"><button class="btn-sm" type="button" id="moreRows">Show more players (${total - rows.length} left)</button></td></tr>` : "")
     + (!total ? `<tr class="more-row"><td colspan="7">No players match.</td></tr>` : "");
@@ -1184,12 +1344,14 @@ function closeDrawer(){ ui.open = null; $("drawer").classList.remove("open"); $(
    plus playoffs; roto ranks season totals in each category.
    ====================================================================== */
 const WEEKS = 19;
+let LINEUPS = new Map();
 function prepSim(){
+  LINEUPS = new Map();
   for (const p of P){
     const games = p.log.map(g => statObj(g.slice(1)));
     const lm = {}; RAW.forEach(k => lm[k] = mean(games.map(g=>g[k])));
     const scale = {}; RAW.forEach(k => scale[k] = lm[k] > .05 ? Math.min(1.6, Math.max(.5, p.proj[k]/lm[k])) : 1);
-    p.simGames = games.map(g => { const o = {}; RAW.forEach(k => o[k] = g[k]*scale[k]); const [a,b] = gameDD(g); o.dd = a; o.td = b; o.fp = fpOf(o, a, b); return o; });
+    p.simGames = games.map(g => { const o = {}; RAW.forEach(k => o[k] = g[k]*scale[k]); const [a,b] = gameDD(g); o.dd = a; o.td = b; o.fp = fpOf(o, a, b); o.a = Float64Array.from(RAW, k => o[k]); return o; });
   }
 }
 function schedule(T){
@@ -1203,24 +1365,35 @@ function schedule(T){
   }
   return Array.from({length:WEEKS}, (_,w) => rounds[w % rounds.length]);
 }
-function teamWeek(roster, slots, week = 99){
-  const played = [];
+function teamWeek(roster, slots, week = 99, fills = null){
+  const played = []; let stashed = 0;
   for (const p of roster){
-    if (week * 3.5 < p.outGames) continue;   // still recovering from a current injury
+    if (week * 3.5 < p.outGames){ if (p.irOk) stashed++; continue; }   // still recovering: on IR if he qualifies
     const n = Math.random() < .5 ? 3 : 4, gs = [];
     for (let i=0;i<n;i++) if (Math.random() < Math.min(.97, p.health)) gs.push(p.simGames[Math.floor(Math.random()*p.simGames.length)]);
     if (gs.length) played.push({ p, gs });
   }
-  const { bySlot } = assignStarters(played.map(x => ({ ...x.p, _gs: x.gs })), slots);
-  const tot = { fp:0, best:0 }; RAW.forEach(k => tot[k] = 0);
+  // each player stashed on IR frees a spot for a fill-in from free agency
+  if (fills) for (const f of fills.slice(0, Math.min(stashed, set().ir||0))){
+    const gs = []; const n = Math.random() < .5 ? 3 : 4;
+    for (let i=0;i<n;i++) if (Math.random() < Math.min(.97, f.health)) gs.push(f.simGames[Math.floor(Math.random()*f.simGames.length)]);
+    if (gs.length) played.push({ p: f, gs });
+  }
+  // the best lineup only depends on who played, so remember it (most weeks everyone plays)
+  const key = played.map(x => x.p.id).join(",");
+  let ids = LINEUPS.get(key);
+  if (!ids){ ids = assignStarters(played.map((x,i) => ({ i, elig: x.p.elig, value: x.p.value })), slots).bySlot.map(x => x ? x.i : -1); LINEUPS.set(key, ids); }
+  const bySlot = ids.map(i => i < 0 ? null : { id: played[i].p.id, _gs: played[i].gs });
+  const tot = { fp:0, best:0 }, NR = RAW.length, acc = new Float64Array(NR);
   const contrib = [];
   for (const st of bySlot){
     if (!st) continue;
     let fp = 0, best = 0;
-    for (const g of st._gs){ RAW.forEach(k => tot[k] += g[k]); fp += g.fp; best = Math.max(best, g.fp); }
+    for (const g of st._gs){ const ga = g.a; for (let j=0;j<NR;j++) acc[j] += ga[j]; fp += g.fp; if (g.fp > best) best = g.fp; }
     tot.fp += fp; tot.best += best;
     contrib.push({ id: st.id, fp, best, games: st._gs.length });
   }
+  for (let j=0;j<NR;j++) tot[RAW[j]] = acc[j];
   return { tot, contrib };
 }
 function compareCats(a, b){
@@ -1239,12 +1412,14 @@ function weekResult(A_, B_){
 }
 function simSeason(){
   const T = set().teams, slots = starterSlots(), rosters = Array.from({length:T}, (_,t) => rosterOf(t));
+  const taken = new Set(S.picks.map(k=>k.id)), fa = P.filter(p=>!taken.has(p.id)).sort((a,b)=>b.value-a.value), ir = set().ir||0;
+  const fills = Array.from({length:T}, (_,t) => fa.slice(t*ir, t*ir + ir));
   const rec = Array.from({length:T}, () => ({ w:0, l:0, ti:0, pf:0 }));
   const myWeeks = [], catWins = {}; leagueCats().forEach(c => catWins[c.k] = 0);
   const contrib = {};
   const seasonTot = Array.from({length:T}, () => { const o = {}; RAW.forEach(k => o[k] = 0); return o; });
   schedule(T).forEach((wk, wi) => {
-    const res = rosters.map(r => teamWeek(r, slots, wi));
+    const res = rosters.map((r,t) => teamWeek(r, slots, wi, fills[t]));
     res.forEach((r,t) => { RAW.forEach(k => seasonTot[t][k] += r.tot[k]); if (t === me()) r.contrib.forEach(c => { const o = contrib[c.id] ||= { fp:0, games:0 }; o.fp += isCats() ? 0 : (set().preset==="high" ? c.best : c.fp); o.games += c.games; }); });
     for (const [a,b] of wk){
       const r = weekResult(res[a], res[b]);
@@ -1292,17 +1467,23 @@ function autoFinish(){
   ui.sim = ui.many = null; save(); render();
 }
 const ordinal = n => n + (["th","st","nd","rd"][(n%100-20)%10] || ["th","st","nd","rd"][n%100] || "th");
+/* many seasons run in small batches so the page stays responsive and shows progress */
 function runSim(n){
-  ui.simBusy = true; render();
+  if (ui.simBusy) return;
+  ui.simBusy = true; ui.simN = n; render();
   setTimeout(() => {
     prepSim();
-    if (n === 1) ui.sim = simSeason();
-    else {
-      const T = set().teams, places = new Array(T).fill(0); let playoffs = 0, titles = 0, wins = 0;
-      for (let i=0;i<n;i++){ const r = simSeason(); places[r.place-1]++; if (r.place === 1) titles++; if (fmt().h2h ? r.playoffTeams.includes(me()) : r.place <= Math.ceil(T/3)) playoffs++; wins += r.rec.w + r.rec.ti/2; }
-      ui.many = { n, places, playoffs, titles, wins: wins/n };
-    }
-    ui.simBusy = false; render();
+    if (n === 1){ ui.sim = simSeason(); ui.simBusy = false; render(); return; }
+    const T = set().teams, places = new Array(T).fill(0); let playoffs = 0, titles = 0, wins = 0, i = 0;
+    const step = () => {
+      const end = Math.min(n, i + 50);
+      for (; i<end; i++){ const r = simSeason(); places[r.place-1]++; if (r.place === 1) titles++; if (fmt().h2h ? r.playoffTeams.includes(me()) : r.place <= Math.ceil(T/3)) playoffs++; wins += r.rec.w + r.rec.ti/2; }
+      const bar = document.querySelector("#simProg i"); if (bar) bar.style.width = (i/n*100) + "%";
+      const lbl = $("simStatus"); if (lbl) lbl.textContent = `Simulating… ${i.toLocaleString()} of ${n.toLocaleString()} seasons`;
+      if (i < n) setTimeout(step, 0);
+      else { ui.many = { n, places, playoffs, titles, wins: wins/n }; ui.simBusy = false; render(); }
+    };
+    step();
   }, 30);
 }
 function finishBars(places, n){
@@ -1327,12 +1508,18 @@ function renderSeason(A){
   }
   const busy = ui.simBusy, r = ui.sim, m = ui.many, h2h = fmt().h2h !== false;
   let html = `<div class="sim-actions"><button type="button" class="btn-primary" id="simOne" ${busy?"disabled":""}>${r ? "Simulate another season" : "Simulate a season"}</button>
-    <button type="button" id="simMany" ${busy?"disabled":""}>Simulate 100 seasons</button><span class="sub">${busy ? "Simulating…" : `${WEEKS}-week season${h2h ? " plus playoffs" : ""}, using real game-by-game results`}</span></div>`;
+    <button type="button" id="simMany" ${busy?"disabled":""}>Simulate 100 seasons</button>
+    <button type="button" id="simLots" ${busy?"disabled":""}>Simulate 10,000 seasons</button>
+    <span class="sim-prog" id="simProg" style="visibility:${busy && ui.simN > 1 ? "visible" : "hidden"}"><i></i></span>
+    <span class="sub" id="simStatus">${busy ? "Simulating…" : `${WEEKS}-week season${h2h ? " plus playoffs" : ""}, using real game-by-game results`}</span></div>`;
   if (m){
-    html += `<div class="sim-block"><h2>Across ${m.n} seasons</h2>
-      <div class="kpis"><div class="kpi"><b>${Math.round(m.titles/m.n*100)}%</b><span>Won the title</span></div>
-      <div class="kpi"><b>${Math.round(m.playoffs/m.n*100)}%</b><span>${h2h ? "Made the playoffs" : `Finished top ${Math.ceil(set().teams/3)}`}</span></div>
-      <div class="kpi"><b>${h2h ? r1(m.wins) : ordinal(Math.round(m.places.reduce((a,c,i)=>a+c*(i+1),0)/m.n))}</b><span>${h2h ? "Average wins" : "Average finish"}</span></div></div>
+    const pct = x => m.n >= 1000 ? (x/m.n*100).toFixed(1) + "%" : Math.round(x/m.n*100) + "%";
+    const avgPlace = m.places.reduce((a,c,i)=>a+c*(i+1),0)/m.n;
+    html += `<div class="sim-block"><h2>Across ${m.n.toLocaleString()} seasons</h2>
+      <div class="kpis"><div class="kpi"><b>${pct(m.titles)}</b><span>Won the title</span></div>
+      <div class="kpi"><b>${pct(m.playoffs)}</b><span>${h2h ? "Made the playoffs" : `Finished top ${Math.ceil(set().teams/3)}`}</span></div>
+      <div class="kpi"><b>${h2h ? r1(m.wins) : pct(m.places.slice(0,3).reduce((a,b)=>a+b,0))}</b><span>${h2h ? `Average wins (of ${WEEKS})` : "Finished top 3"}</span></div>
+      <div class="kpi"><b>${r1(avgPlace)}</b><span>Average place (of ${set().teams})</span></div></div>
       <div class="chart">${finishBars(m.places, m.n)}</div><p class="sub" style="margin:0">How often you finished in each place.</p></div>`;
   }
   if (r){
@@ -1359,6 +1546,7 @@ function renderSeason(A){
   el.innerHTML = html;
   $("simOne").onclick = () => runSim(1);
   $("simMany").onclick = () => runSim(100);
+  $("simLots").onclick = () => runSim(10000);
 }
 
 /* ---------- help (adapts to the format) ---------- */
@@ -1410,7 +1598,7 @@ function fillSetup(){
   document.querySelectorAll("#draftModeChoices .choice").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.live==="1") === D.live)));
   $("vTeams").textContent = D.teams; $("vSlot").textContent = D.slot;
   document.querySelectorAll("#recentSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.recent===D.recent)));
-  $("slotsGrid").innerHTML = [...SLOT_DEFS.map(s => [s.label, SLOT_NAME[s.label], D.slots[s.label] ?? 0]), ["bench","Bench", D.bench]]
+  $("slotsGrid").innerHTML = [...SLOT_DEFS.map(s => [s.label, SLOT_NAME[s.label], D.slots[s.label] ?? 0]), ["bench","Bench", D.bench], ["ir","IR (injured)", D.ir ?? 0]]
     .map(([k,l,v]) => `<label>${l}<div class="stepper" data-slot="${k}"><button type="button" data-d="-1" aria-label="Fewer">−</button><output>${v}</output><button type="button" data-d="1" aria-label="More">+</button></div></label>`).join("");
   const first = !S.setupDone, clears = !first && S.picks.length && resetsPicks(D, set());
   $("btnApply").textContent = first ? "Start draft" : "Save";
@@ -1454,12 +1642,13 @@ function wire(){
   // board
   const setView = v => {
     ui.view = v;
-    [["players","tabPlayers","viewPlayers"],["board","tabBoard","viewBoard"],["season","tabSeason","viewSeason"]].forEach(([k,t,vw]) => { $(t).setAttribute("aria-selected", String(k===v)); $(vw).hidden = k !== v; });
+    [["players","tabPlayers","viewPlayers"],["board","tabBoard","viewBoard"],["mine","tabMine","viewMine"],["season","tabSeason","viewSeason"]].forEach(([k,t,vw]) => { $(t).setAttribute("aria-selected", String(k===v)); $(vw).hidden = k !== v; });
     render();
   };
   $("tabPlayers").onclick = () => setView("players");
   $("tabBoard").onclick = () => setView("board");
   $("tabSeason").onclick = () => setView("season");
+  $("tabMine").onclick = () => setView("mine");
   $("posSeg").onclick = e => { const b = e.target.closest("[data-pos]"); if (!b) return; ui.pos = b.dataset.pos; ui.limit = 60; document.querySelectorAll("#posSeg button").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.pos===ui.pos))); render(); };
   $("search").oninput = e => { ui.q = e.target.value.trim().toLowerCase(); ui.limit = 60; render(); };
   $("sortBy").onchange = e => { ui.sort = e.target.value; render(); };
@@ -1477,6 +1666,7 @@ function wire(){
       if (st.dataset.step === "teams"){ D.teams = Math.min(16, Math.max(6, D.teams + d)); D.slot = Math.min(D.slot, D.teams); }
       else if (st.dataset.step === "slot") D.slot = Math.min(D.teams, Math.max(1, D.slot + d));
       else if (st.dataset.slot === "bench") D.bench = Math.min(10, Math.max(0, D.bench + d));
+      else if (st.dataset.slot === "ir") D.ir = Math.min(4, Math.max(0, (D.ir||0) + d));
       else if (st.dataset.slot){ const k = st.dataset.slot; D.slots[k] = Math.min(6, Math.max(0, D.slots[k] + d)); if (!Object.values(D.slots).some(v=>v>0)) D.slots[k] = 1; }
       fillSetup();
     }
