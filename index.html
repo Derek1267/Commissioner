@@ -682,9 +682,12 @@ function prepare(){
     // How often he'll play from here on. Games already missed this season are mostly one injury, and today's
     // injury report already covers what's left of it, so they count lightly. The steadier signal is how often
     // he played last season, pulled toward a typical 88% so one bad year doesn't define him.
-    const thisSeason = Math.min(1, (p.gp + 4*.88) / (p.tgp + 4));
-    const hist = p.l ? Math.min(.97, (p.lgp + 20*.88) / 102) : null;
-    p.health = Math.max(.15, hist != null ? .9*hist + .1*thisSeason : (p.gp + 10*.88) / (p.tgp + 10));
+    // One long injury is mostly a one-off: count at most 10 missed games this season and 30 last season,
+    // and trust this season more as its sample grows (half-weight at 30 games).
+    const thisSeason = Math.min(1, (p.tgp - Math.min(10, p.tgp - p.gp) + 4*.88) / (p.tgp + 4));
+    const hist = p.l ? Math.min(.97, (82 - Math.min(30, 82 - p.lgp) + 20*.88) / 102) : null;
+    const wThis = p.tgp / (p.tgp + 30);
+    p.health = Math.max(.15, hist != null ? wThis*thisSeason + (1-wThis)*hist : (p.gp + 10*.88) / (p.tgp + 10));
     p.outGames = gamesOut(p);                                              // games he's expected to miss from today's injury report
     const left = Math.max(10, 82 - p.tgp);
     // with an IR spot you can stash a player who's out and use a fill-in, so his missed games cost about half as much
