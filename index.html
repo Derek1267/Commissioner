@@ -369,13 +369,59 @@ details summary { cursor: pointer; font-weight: 700; font-size: 13px; }
 .cw b { text-align: right; }
 .cw.off { opacity: .4; }
 table.standings { min-width: 0; }
+.tpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+.tpick button { height: 36px; padding: 0 10px; font-size: 13px; white-space: nowrap; border-radius: 9px; }
+.tpick button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pick-lbl { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+.who2.stash b { color: #8a6400; }
+:root[data-theme="dark"] .who2.stash b { color: var(--gold); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .who2.stash b { color: var(--gold); } }
+.h2h-board, .h2h-cats, .h2h-lu { min-width: 720px; }
+.h2h-board { display: grid; grid-template-columns: minmax(0,1fr) 260px minmax(0,1fr); gap: 12px; align-items: stretch; height: 116px; }
+.h2h-team { display: grid; align-content: center; justify-items: center; gap: 2px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
+.h2h-team.me { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.h2h-team b { font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -.02em; }
+.h2h-team.me b { color: var(--brand); }
+.h2h-team .sub { white-space: nowrap; font-size: 13px; font-weight: 600; }
+.h2h-mid { display: grid; align-content: center; gap: 8px; }
+.h2h-vs { text-align: center; font-weight: 800; font-size: 15px; white-space: nowrap; }
+.split { height: 12px; border-radius: 6px; background: var(--bad); overflow: hidden; } .split i { display: block; height: 100%; background: var(--brand); }
+.split.sm { height: 6px; border-radius: 3px; }
+.split-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
+.h2h-cats { display: grid; gap: 2px; margin-top: 10px; }
+.h2h-cat { display: grid; grid-template-columns: minmax(0,1fr) 200px minmax(0,1fr); gap: 16px; align-items: center; height: 44px; border-bottom: 1px solid var(--line); }
+.h2h-cat:last-child { border-bottom: 0; }
+.h2h-cat.off { opacity: .45; }
+.h2h-cat .va { text-align: right; font-size: 16px; color: var(--muted); font-weight: 600; } .h2h-cat .vb { text-align: left; font-size: 16px; color: var(--muted); font-weight: 600; }
+.h2h-cat .va.lead { color: var(--brand); font-weight: 800; } .h2h-cat .vb.lead { color: var(--bad); font-weight: 800; }
+.cmid { display: grid; gap: 4px; }
+.clbl { display: flex; justify-content: center; gap: 8px; align-items: baseline; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.clbl em { font-style: normal; font-weight: 600; font-size: 11px; color: var(--muted); }
+.h2h-lu { display: grid; gap: 4px; }
+.lu-head { display: grid; grid-template-columns: minmax(0,1fr) 52px minmax(0,1fr); gap: 10px; height: 22px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.lu-head span:last-child { text-align: right; }
+.lu-row, .lu-out { display: grid; grid-template-columns: minmax(0,1fr) 52px minmax(0,1fr); gap: 10px; align-items: center; height: 60px; }
+.lu-out { height: auto; min-height: 40px; align-items: start; padding-top: 6px; }
+.lu-out .outline { flex-wrap: wrap; height: auto; min-height: 28px; overflow: visible; white-space: normal; }
+.lu-out .badge { white-space: nowrap; }
+.lu { display: grid; grid-template-columns: 36px minmax(0,1fr) 104px; gap: 10px; align-items: center; height: 56px; padding: 0 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.lu.b { direction: rtl; } .lu.b > * { direction: ltr; }
+.lu.b .nm2 .n1 { justify-content: flex-end; } .lu.b .nm2 { text-align: right; }
+.lu.empty { border-style: dashed; }
+.luv { display: inline-flex; align-items: baseline; gap: 4px; justify-content: flex-end; font-weight: 800; font-size: 15px; }
+.lu.b .luv { justify-content: flex-start; }
+.lu .slotlbl, .lu-row > .slotlbl, .lu-out > .slotlbl { display: inline-flex; align-items: center; justify-content: center; height: 22px; border-radius: 6px; background: var(--zero); color: var(--muted); font-size: 11px; font-weight: 800; }
+.lu-out > .slotlbl.ir { background: var(--bad-2); color: var(--bad); }
+.outline.b { justify-content: flex-end; }
+
 .mine-nav { display: grid; gap: 10px; margin-bottom: 6px; }
 .mine-nav .seg button { min-width: 110px; }
 .undo-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 34px; padding: 0 4px 0 12px; border-radius: 10px; background: var(--soft); }
 .undo-line .sub { white-space: nowrap; overflow-x: auto; font-size: 13px; }
 .warn-text { color: var(--bad) !important; }
 .mrow.roster-row { grid-template-columns: 52px 36px minmax(150px,1fr) 104px 34px 110px 88px 60px; gap: 8px; }
-.mrow.fa-row { grid-template-columns: 36px minmax(150px,1fr) 34px 150px minmax(150px,200px) 64px; }
+.mrow.fa-row { grid-template-columns: 36px minmax(150px,1fr) 34px 200px minmax(140px,180px) 64px; }
+.who2.why2 b { color: var(--brand); } .who2.why2.stash b { color: var(--gold-ink, #b07d00); }
 .mrow.wk-move { grid-template-columns: 36px minmax(150px,1fr) 34px minmax(150px,200px) 130px 64px; }
 .mrow.lg-row { grid-template-columns: 36px minmax(150px,1fr) 112px 34px 84px; }
 .odds-up { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--muted); white-space: nowrap; }
@@ -1201,7 +1247,7 @@ function renderTeam(A){
       ${strong.length || weak.length ? `<div class="badges" style="margin-top:12px">${strong.map(s=>`<span class="badge">Strong: ${s}</span>`).join("")}${weak.map(s=>`<span class="badge warn">Weak: ${s}</span>`).join("")}</div>` : ""}`;
   } else {
     const starters = bySlot.filter(Boolean), tot = starters.reduce((a,p)=>a+p.fpg,0);
-    const teams = Array.from({length:set().teams}, (_,t) => assignStarters(rosterOf(t), A.slots).bySlot.filter(Boolean).reduce((a,p)=>a+p.fpg,0));
+    const teams = Array.from({length:set().teams}, (_,t) => lineupOf(rosterOf(t)).bySlot.filter(Boolean).reduce((a,p)=>a+p.fpg,0));
     const rank = [...teams].sort((a,b)=>b-a).indexOf(tot) + 1;
     const parts = {}; PARTS.forEach(x => parts[x.k] = 0);
     starters.forEach(p => { const b = breakdown(p); PARTS.forEach(x => parts[x.k] += b[x.k]); });
@@ -1294,26 +1340,47 @@ function weakSpots(team){
   const slots = starterSlots(), mineL = lineupOf(mine).bySlot;
   const lineups = Array.from({length:set().teams}, (_,t) => lineupOf(rosterOf(t)).bySlot);
   const avg = slots.map((_,i) => mean(lineups.map(b => (b[i]?.fpg) || 0)));
-  return slots.map((sl,i) => ({ label: sl.label, name: SLOT_NAME[sl.label] || sl.label, g: ((mineL[i]?.fpg)||0) - avg[i] })).filter(x => x.g < -2).sort((a,b)=>a.g-b.g).slice(0,3);
+  return slots.map((sl,i) => ({ label: sl.label, name: SLOT_NAME[sl.label] || sl.label, g: ((mineL[i]?.fpg)||0) - avg[i] })).filter(x => x.g < -2 && x.label !== "UTIL").sort((a,b)=>a.g-b.g).filter((x,i,a) => a.findIndex(y => y.label === x.label) === i).slice(0,3);
 }
+/* what a roster's starters produce this week: players who are out don't play */
+const thisWeek = roster => weekly(roster.filter(p => p.outGames < 1));
 function pickups(A, n = 4){
   const mine = rosterOf(me()), w = catWeights(me()), base = teamScore(mine, w);
-  const open = rosterSize() - lineupOf(mine).active.length;
+  const L = lineupOf(mine), open = rosterSize() - L.active.length, irIds = new Set(L.ir.map(x=>x.id));
   const cands = [...A.avail].sort((a,b)=>b.value-a.value).slice(0, 80);
   // only your least valuable players are realistic drops
-  const irIds = new Set(lineupOf(mine).ir.map(x=>x.id));
   const drops = mine.filter(p => !irIds.has(p.id)).sort((a,b)=>a.draftValue-b.draftValue).slice(0, 3);
-  const out = [];
+  const nowB = thisWeek(mine), out = [];
   for (const p of cands){
     let best = null;
-    if (open > 0) best = { drop:null, gain: teamScore([...mine, p], w) - base };
-    for (const d of drops){ const g = teamScore([...mine.filter(x=>x.id!==d.id), p], w) - base; if (!best || g > best.gain) best = { drop:d, gain:g }; }
-    if (best && best.gain > 0) out.push({ p, ...best });
+    const tryR = (r, d) => { const g = teamScore(r, w) - base; if (g > 0 && (!best || g > best.gain)) best = { drop:d, gain:g, r }; };
+    if (open > 0) tryR([...mine, p], null);
+    for (const d of drops) tryR([...mine.filter(x=>x.id!==d.id), p], d);
+    if (!best) continue;
+    // helps right away, or a stash: hurt now but worth more once he's back
+    const now = thisWeek(best.r), stash = p.outGames >= 1;
+    if (!isCats()){
+      const dNow = now.fp - nowB.fp;
+      // once he's back: what your starters gain with him healthy
+      const back = weekly(best.r.map(q => q.id === p.id ? { ...q, avail: Math.min(.97, q.health) } : q)).fp - weekly(mine).fp;
+      if (stash){ if (back < 3 || p.outGames > 20) continue; best.why = [`Out about ${Math.round(p.outGames)} games, then`, `+${Math.round(back)} pts a week`]; }
+      else if (dNow >= 1) best.why = ["Helps right away", `+${Math.round(dNow)} pts a week`];
+      else if (!best.drop) best.why = ["Fills your open bench spot", `Depth: ${Math.round(p.fpg)} pts a game`];
+      else continue;
+    } else {
+      const ups = activeCats().map(c => ({ c, d: p.z[c.k] - (best.drop ? best.drop.z[c.k] : 0) })).filter(x => x.d >= .5).sort((a,b)=>b.d-a.d).slice(0,3);
+      if (!ups.length || (stash && p.outGames > 20)) continue;
+      best.why = [stash ? `Out about ${Math.round(p.outGames)} games, then` : best.drop ? "Helps right away" : "Fills your open bench spot", ups.map(x => `+${x.c.label}`).join(" ")];
+    }
+    out.push({ p, stash, ...best });
   }
-  out.sort((a,b)=>b.gain-a.gain);
-  // fill the list with the best players left, so there's always someone to keep an eye on
-  for (const p of cands){ if (out.length >= n) break; if (!out.some(x=>x.p.id===p.id)) out.push({ p, drop:null, gain:0, watch:true }); }
-  return out.slice(0, n);
+  out.sort((a,b) => (a.stash - b.stash) || b.gain - a.gain);
+  const pick = []; let stashes = 0;
+  for (const x of out){ if (pick.length >= n) break; if (x.stash && stashes++ >= 1) continue; pick.push(x); }
+  pick.sort((a,b)=>b.gain-a.gain);
+  // fill the list with the best healthy players left, so there's always someone to keep an eye on
+  for (const p of cands){ if (pick.length >= n) break; if (p.outGames < 1 && !pick.some(x=>x.p.id===p.id)) pick.push({ p, drop:null, gain:0, watch:true, why:["Not an upgrade yet", "Worth watching"] }); }
+  return pick.slice(0, n);
 }
 
 /* ---------- this week's matchup ---------- */
@@ -1355,9 +1422,13 @@ function weekMoves(A, opp){
 
 /* ---------- trades ---------- */
 /* a roster after a trade: too many players means cutting the least valuable bench player; an open spot gets the best free agent */
-function fitRoster(r, fa){
-  const L = lineupOf(r), extra = L.active.length - rosterSize();
-  if (extra > 0){ const cut = [...L.bench].sort((a,b)=>a.value-b.value).slice(0, extra), ids = new Set(cut.map(p=>p.id)); return { r: r.filter(p => !ids.has(p.id)), cut, fill: [] }; }
+function fitRoster(r, fa, keep = []){
+  const L = lineupOf(r), extra = L.active.length - rosterSize(), kept = new Set(keep.map(p=>p.id));
+  if (extra > 0){
+    // cut from the players you already had, never the ones you just traded for
+    const pool = [...L.active].filter(p => !kept.has(p.id)).sort((a,b)=>a.value-b.value);
+    const cut = pool.slice(0, extra), ids = new Set(cut.map(p=>p.id));
+    return { r: r.filter(p => !ids.has(p.id)), cut, fill: [] }; }
   const fill = extra < 0 ? fa.slice(0, -extra) : [];
   return { r: [...r, ...fill], cut: [], fill };
 }
@@ -1366,14 +1437,14 @@ function tradeEval(t, give, get, fa){
   const mine = rosterOf(me()), theirs = rosterOf(t), gi = new Set(give.map(p=>p.id)), ge = new Set(get.map(p=>p.id));
   // both sides fill spots that were already open before the trade, so only spots the trade frees count for it
   const mb = fitRoster(mine, fa), tb = fitRoster(theirs, fa);
-  const ma = fitRoster([...mine.filter(p=>!gi.has(p.id)), ...get], fa), ta = fitRoster([...theirs.filter(p=>!ge.has(p.id)), ...give], fa);
+  const ma = fitRoster([...mine.filter(p=>!gi.has(p.id)), ...get], fa, get), ta = fitRoster([...theirs.filter(p=>!ge.has(p.id)), ...give], fa, give);
   const fresh = (a, b) => a.fill.filter(p => !b.fill.some(q => q.id === p.id));
   const w = catWeights(me()), tw = catWeights(t);
   return { t, give, get, myGain: teamScore(ma.r, w) - teamScore(mb.r, w), theirGain: teamScore(ta.r, tw) - teamScore(tb.r, tw),
     me: { before: mb.r, after: ma.r, inc: get, out: give, cut: ma.cut, fill: fresh(ma, mb) }, them: { before: tb.r, after: ta.r, inc: give, out: get, cut: ta.cut, fill: fresh(ta, tb) } };
 }
 /* reasons a trade is good (or not) for one side, written to that side ("you") */
-function sideReasons(t, x){
+function sideReasons(t, x, pitch = false){
   const all = Array.from({length:set().teams}, (_,i) => weekly(rosterOf(i))), others = all.filter((_,i)=>i!==t), T = set().teams;
   const wb = weekly(x.before), wa = weekly(x.after), pros = [], cons = [];
   if (isCats()){
@@ -1392,7 +1463,7 @@ function sideReasons(t, x){
     const where = ra !== rb ? `, ${ra < rb ? "up" : "down"} from ${ordinal(rb)} to ${ordinal(ra)} in your league` : "";
     if (d >= 3) pros.push({ s: d/10, t: `Your starters score about ${Math.round(d)} more fantasy points a week${where}` });
     const bi = [...x.inc].sort((a,b)=>b.fpg-a.fpg)[0], bo = [...x.out].sort((a,b)=>b.fpg-a.fpg)[0];
-    if (Math.abs(d) < 3) pros.push({ s: .3, t: `Your starters' weekly points stay about the same, so it costs you little` });
+    if (pitch && Math.abs(d) < 3) pros.push({ s: .3, t: `Your starters' weekly points stay about the same, so it costs you little` });
     for (const ws of weakSpots(t)){ const sl = SLOT_DEFS.find(x => x.label === ws.label), fit = sl && x.inc.find(p => sl.accepts.some(a => p.elig.includes(a)));
       if (fit){ pros.push({ s: .7, t: `Helps your thin ${ws.label} spot: ${fit.name} can play there` }); break; } }
     if (bi && bo && bi.fpg - bo.fpg >= 2) pros.push({ s: .75, t: `Best scorer in the deal: ${lastName(bi)}, about ${Math.round(bi.fpg)} fantasy points a game` });
@@ -1451,7 +1522,7 @@ const meter = lvl => `<span class="vmeter" aria-hidden="true">${[1,2,3,4,5].map(
 const whyList = (items, empty) => `<ul class="why">${(items.length ? items : [empty]).map((t,i) => `<li class="${items.length ? (t.con ? "con" : "") : "none"}"><span class="ic ${t.con ? "warn" : ""}">${t.con ? "!" : "✓"}</span><span>${esc(t.t || t)}</span></li>`).join("")}</ul>`;
 function tradeCard(x, mode, idx){
   const mv = myVerdict(x.myGain), tv = theirVerdict(x.theirGain);
-  const mr = sideReasons(me(), x.me), tr = sideReasons(x.t, x.them);
+  const mr = sideReasons(me(), x.me), tr = sideReasons(x.t, x.them, true);
   const mine = [...mr.pros.slice(0, mr.cons.length ? 2 : 3).map(t => ({ t })), ...mr.cons.slice(0, 1).map(t => ({ t, con:true }))];
   const pitch = tr.pros.slice(0, 3).map(t => ({ t }));
   return `<div class="tcard ${mode === "check" ? "check" : ""}">
@@ -1466,6 +1537,7 @@ function tradeCard(x, mode, idx){
     <div class="tc-act">${mode === "check" ? `<button type="button" class="btn-primary btn-sm" data-tcmake="1">The trade went through: update rosters</button>`
       : `<button type="button" class="btn-sm" data-tccheck="${idx}">Check this trade</button><span class="sub">Gives you the full breakdown and lets you change who's in it.</span>`}</div></div>`;
 }
+const teamPicker = (key, sel, withMe) => `<div class="tpick" role="group">${Array.from({length:set().teams}, (_,t) => t).filter(t => withMe || t !== me()).map(t => `<button type="button" data-tp="${key}" data-t="${t}" aria-pressed="${t===sel}">${esc(teamName(t))}</button>`).join("")}</div>`;
 const MINE_TABS = [["roster","My roster"],["week","This week"],["trades","Trades"],["league","League rosters"]];
 function renderMine(A){
   const el = $("viewMine"), mine = rosterOf(me());
@@ -1502,7 +1574,7 @@ function mineRoster(A){
       <div class="mine-list">${rows.map(r => r.p ? `<div class="mrow roster-row"><span class="slotlbl ${r.ir?"ir":""}">${r.lbl}</span>${face(r.p)}${nameBlock(r.p, injTag(r.p))}${eligTags(r.p)}${gradeTag(r.p.grade)}${statCell(r.p)}${plays(r.p)}${A.done ? `<button type="button" class="btn-sm" data-dropme="${r.p.id}" title="Release ${esc(r.p.name)} to free agency">Drop</button>` : "<span></span>"}</div>`
         : `<div class="mrow roster-row"><span class="slotlbl ${r.ir?"ir":""}">${r.lbl}</span><span></span><span class="sub">Open</span><span></span><span></span><span></span><span></span><span></span></div>`).join("")}</div></div>
     <div class="mine-sec"><h2>Pickups</h2><p class="sub">${faNote}</p>
-      <div class="mine-list">${fa.length ? fa.map(x => `<div class="mrow fa-row">${face(x.p)}${nameBlock(x.p, injTag(x.p))}${gradeTag(x.p.grade)}<span class="dchips">${deltaChips(x.drop, x.p)}</span><span class="who2">${x.watch ? `Not a clear upgrade<b>Worth watching</b>` : x.drop ? `Drop · ${esc(firstName(x.drop))}<b>${esc(lastName(x.drop))}</b>` : `Add to your bench<b>Open spot</b>`}</span>${A.done && !x.watch ? `<button type="button" class="btn-sm btn-primary" data-addme="${x.p.id}" ${x.drop ? `data-drop="${x.drop.id}"` : ""}>Add</button>` : "<span></span>"}</div>`).join("")
+      <div class="mine-list">${fa.length ? fa.map(x => `<div class="mrow fa-row">${face(x.p)}${nameBlock(x.p, injTag(x.p))}${gradeTag(x.p.grade)}<span class="who2 why2 ${x.stash ? "stash" : ""}">${esc(x.why[0])}<b>${esc(x.why[1])}</b></span><span class="who2">${x.watch ? `Nobody to drop<b>Keep an eye on him</b>` : x.drop ? `Drop · ${esc(firstName(x.drop))}<b>${esc(lastName(x.drop))}</b>` : `Add to your bench<b>Open spot</b>`}</span>${A.done && !x.watch ? `<button type="button" class="btn-sm btn-primary" data-addme="${x.p.id}" ${x.drop ? `data-drop="${x.drop.id}"` : ""}>Add</button>` : "<span></span>"}</div>`).join("")
         : `<div class="mrow empty">No pickup beats anyone on your roster right now.</div>`}</div></div>`;
 }
 function mineWeek(A){
@@ -1511,30 +1583,44 @@ function mineWeek(A){
   const key = `${S.moveG||0}:${S.picks.length}:${opp}:${set().format}:${set().preset}`;
   if (!ui.wk || ui.wk.key !== key){ const m = matchup(mine, oppR); ui.wk = { key, m, moves: weekMoves(A, opp) }; }
   const { m, moves } = ui.wk, pct = x => Math.round(x*100) + "%";
-  const opts = Array.from({length:set().teams}, (_,t) => t).filter(t => t !== me()).map(t => `<option value="${t}" ${t===opp?"selected":""}>${esc(teamName(t))}</option>`).join("");
-  const outs = r => r.filter(p => p.outGames >= 1);
-  const outLine = (who, r) => `<span class="sub">${who}:</span> ${outs(r).length ? outs(r).map(p => `<span class="badge warn">${esc(p.name)}</span>`).join("") : `<span class="badge">Everyone plays</span>`}`;
-  let detail;
-  if (isCats()){
-    const rows = leagueCats().map(c => { const p = m.cw[c.k], v = p >= .65 ? ["Likely win","good"] : p >= .35 ? ["Toss-up","even"] : ["Likely loss","bad"];
-      const show = t => c.pct ? pctTxt(t[c.pct[0]] / Math.max(1, t[c.pct[1]])) : String(Math.round(t[c.k]));
-      return `<div class="wk-row ${catOff(c.k)?"off":""}"><span class="wk-cat" title="${esc(c.name)}">${c.label}</span><span class="num wk-n">${show(m.ta)}</span><span class="num wk-n them">${show(m.tb)}</span><div class="wk-bar"><i style="width:${p*100}%"></i></div><span class="num">${pct(p)}</span><span class="wk-tag ${v[1]}">${v[0]}</span></div>`; }).join("");
+  const oName = esc(teamName(opp)), cats = isCats();
+  // scoreboard: you on the left, them on the right, win chance in the middle
+  const bigA = cats ? Math.round(m.sa) : Math.round(m.sa), bigB = cats ? Math.round(m.sb) : Math.round(m.sb);
+  const unitLbl = cats ? "categories won" : "projected points";
+  const board = `<div class="h2h-board">
+      <div class="h2h-team me"><span class="sub">You</span><b class="num">${bigA}</b><span class="sub">${unitLbl}</span></div>
+      <div class="h2h-mid"><span class="h2h-vs">${pct(m.win)} chance you win</span><div class="split"><i style="width:${m.win*100}%"></i></div><div class="split-lbl"><span class="num">${pct(m.win)}</span><span class="num">${100 - Math.round(m.win*100)}%</span></div></div>
+      <div class="h2h-team them"><span class="sub">${oName}</span><b class="num">${bigB}</b><span class="sub">${unitLbl}</span></div></div>`;
+  let catsHtml = "", tip;
+  if (cats){
+    const show = (c, t) => c.pct ? pctTxt(t[c.pct[0]] / Math.max(1, t[c.pct[1]])) : String(Math.round(t[c.k]));
+    catsHtml = `<div class="h2h-cats">${leagueCats().map(c => { const p = m.cw[c.k], lead = p >= .55 ? "a" : p <= .45 ? "b" : "";
+      const tag = p >= .65 ? "Likely yours" : p >= .35 ? "Toss-up" : "Likely theirs";
+      return `<div class="h2h-cat ${catOff(c.k)?"off":""}" title="${esc(c.name)}: you win it ${pct(p)} of the time">
+        <b class="num va ${lead==="a"?"lead":""}">${show(c, m.ta)}</b>
+        <div class="cmid"><span class="clbl">${c.label}<em>${tag}</em></span><div class="split sm"><i style="width:${p*100}%"></i></div></div>
+        <b class="num vb ${lead==="b"?"lead":""}">${show(c, m.tb)}</b></div>`; }).join("")}</div>`;
     const toss = leagueCats().filter(c => !catOff(c.k) && m.cw[c.k] >= .35 && m.cw[c.k] < .65).map(c => c.name.toLowerCase());
     const lost = leagueCats().filter(c => !catOff(c.k) && m.cw[c.k] < .2).map(c => c.name.toLowerCase());
-    const tip = toss.length ? `The week will be decided in ${toss.join(", ")}. A pickup that helps there is worth more than one that pads a category you already win.` : "No category is close: the moves below are about adding games and depth.";
-    detail = `<div class="wk-table"><div class="wk-row hd"><span>Category</span><span class="wk-n">You</span><span class="wk-n">${esc(teamName(opp))}</span><span>Chance you win it</span><span></span><span></span></div>${rows}</div>
-      <p class="tip">${esc(tip)}${lost.length ? ` Don't chase ${esc(lost.join(" or "))} this week: it's a long shot.` : ""}</p>`;
+    tip = (toss.length ? `The week will be decided in ${toss.join(", ")}. A pickup that helps there is worth more than one that pads a category you already win.` : "No category is close: the moves below are about adding games and depth.")
+      + (lost.length ? ` Don't chase ${lost.join(" or ")} this week: it's a long shot.` : "");
   } else {
-    const mx = Math.max(m.sa, m.sb, 1);
-    detail = `<div class="catwin one"><div class="cw wide"><span>You</span><div><i style="width:${m.sa/mx*100}%"></i></div><b class="num">${Math.round(m.sa)}</b></div>
-      <div class="cw wide"><span>${esc(teamName(opp))}</span><div><i style="width:${m.sb/mx*100}%;background:var(--bad)"></i></div><b class="num">${Math.round(m.sb)}</b></div></div>
-      <p class="tip">Projected fantasy points for the week. Every extra game a starter plays is about ${Math.round(mean(lineupOf(mine).bySlot.filter(Boolean).map(p=>p.fpg)))} more points.</p>`;
+    tip = `Each extra game one of your starters plays is worth about ${Math.round(mean(lineupOf(mine).bySlot.filter(Boolean).map(p=>p.fpg)))} points.`;
   }
-  const score = isCats() ? `Most likely score: about ${Math.round(m.sa)}–${Math.round(m.sb)} in categories` : `Projected: ${Math.round(m.sa)} to ${Math.round(m.sb)}`;
-  return `<div class="mine-sec"><div class="wk-head"><label class="sub" for="oppSel">Your opponent this week</label><select id="oppSel">${opts}</select></div>
-      <div class="wk-hero">${ring(m.win, 72)}<div><b>You win ${pct(m.win)} of the time</b><span class="sub">${score}. Based on 1,000 simulated weeks using each player's real game logs.</span></div></div>
-      ${detail}
-      <div class="outline">${outLine("Out for you", mine)}</div><div class="outline">${outLine(`Out for ${teamName(opp)}`, oppR)}</div></div>
+  // lineups side by side, slot by slot: who actually plays this week
+  const slots = starterSlots(), lu = r => { const play = lineupOf(r).active.filter(p => p.outGames < 1); return assignStarters(play, slots).bySlot; };
+  const la = lu(mine), lb = lu(oppR);
+  const val = p => !p ? "" : cats ? strip(p, true) : `<span class="num">${Math.round(p.fpg*3.5*Math.min(.97, p.health))}</span><span class="sub">pts</span>`;
+  const side = (p, cls) => p ? `<div class="lu ${cls}">${face(p)}${nameBlock(p, injTag(p))}<span class="luv">${val(p)}</span></div>` : `<div class="lu ${cls} empty"><span></span><span class="sub">Nobody available</span><span></span></div>`;
+  const outs = r => r.filter(p => p.outGames >= 1);
+  const outCell = r => outs(r).length ? outs(r).map(p => `<span class="badge warn">${esc(p.name)}</span>`).join("") : `<span class="badge">Everyone plays</span>`;
+  const lineups = `<div class="h2h-lu"><div class="lu-head"><span>Your lineup</span><span></span><span>${oName}</span></div>
+      ${slots.map((sl,i) => `<div class="lu-row">${side(la[i], "a")}<span class="slotlbl">${sl.label}</span>${side(lb[i], "b")}</div>`).join("")}
+      <div class="lu-out"><div class="outline">${outCell(mine)}</div><span class="slotlbl ir">OUT</span><div class="outline b">${outCell(oppR)}</div></div></div>`;
+  return `<div class="mine-sec"><div class="pick-lbl"><span class="sub">Your opponent this week</span></div>${teamPicker("opp", opp, false)}
+      <div class="mine-list">${board}${catsHtml}</div>
+      <p class="tip">${esc(tip)} Based on 1,000 simulated weeks using each player's real game logs.</p>
+      <div class="mine-list">${lineups}</div></div>
     <div class="mine-sec"><h2>Moves to win this week</h2><p class="sub">Free agents who play this week, and how much each one changes your chances.</p>
       <div class="mine-list">${moves.length ? moves.map(x => `<div class="mrow wk-move">${face(x.p)}${nameBlock(x.p, injTag(x.p))}${gradeTag(x.p.grade)}<span class="who2">${x.drop ? `Drop · ${esc(firstName(x.drop))}<b>${esc(lastName(x.drop))}</b>` : `Add to your bench<b>Open spot</b>`}</span><span class="odds-up"><span class="num">${pct(m.win)}</span><span aria-hidden="true">→</span><b class="num">${pct(x.win)}</b></span><button type="button" class="btn-sm btn-primary" data-addme="${x.p.id}" ${x.drop ? `data-drop="${x.drop.id}"` : ""}>Add</button></div>`).join("")
         : `<div class="mrow empty">No free agent clearly improves your odds this week. Your best lineup is already set.</div>`}</div></div>`;
@@ -1565,7 +1651,7 @@ function mineTrades(A){
   return `<div class="mine-sec"><h2>Trade ideas</h2><p class="sub">Deals of about equal value that fix your weak spots and still give the other team a reason to say yes. Use the pitch when you message them.</p>
       <div class="mine-list">${ideas.length ? ideas.map((x,i) => tradeCard(x, "idea", i)).join("") : `<div class="mrow empty">No fair deal clearly helps you right now. Check back after a few roster changes.</div>`}</div></div>
     <div class="mine-sec" id="tcSec"><h2>Check a trade offer</h2><p class="sub">Got offered a trade, or thinking of one? Pick the team, tap the players on each side, and see if it's worth it.</p>
-      <div class="tc-head"><label class="sub" for="tcTeam">Trading with</label><select id="tcTeam">${opts}</select><button type="button" class="btn-sm" id="tcClear">Clear</button></div>
+      <div class="pick-lbl"><span class="sub">Trading with</span><button type="button" class="btn-sm" id="tcClear">Clear players</button></div>${teamPicker("tc", tc.t, false)}
       <div class="mine-list"><div class="tc-cols"><div><h3>You give</h3><div class="tc-list">${mine.map(p => pickRow(p, tc.give.includes(p.id), "data-tcg")).join("")}</div></div>
         <div><h3>You get</h3><div class="tc-list">${theirs.length ? theirs.map(p => pickRow(p, tc.get.includes(p.id), "data-tcr")).join("") : `<div class="sub">${esc(teamName(tc.t))} has no players yet. Add them under League rosters.</div>`}</div></div></div></div>
       <div class="mine-list">${result}</div></div>`;
@@ -1576,7 +1662,8 @@ function mineLeague(A){
   const opts = Array.from({length:T}, (_,i) => `<option value="${i}" ${i===t?"selected":""}>${esc(teamName(i))}</option>`).join("");
   const order = [...L.bySlot.filter(Boolean), ...L.bench, ...L.ir];
   return `<div class="mine-sec"><h2>League rosters</h2><p class="sub">Keep every team's roster up to date each week: adds, drops and trades. Matchups, pickups and trade ideas all use these rosters.</p>
-      <div class="lg-head"><label class="sub" for="lgTeam">Team</label><select id="lgTeam">${opts}</select>
+      ${teamPicker("lg", t, true)}
+      <div class="lg-head">
         <input type="text" id="lgName" maxlength="16" placeholder="Team name" value="${t === me() ? "You" : esc(S.names?.[t] || "")}" ${t === me() ? "disabled" : ""} aria-label="Team name">
         <span class="sub num">${r.length} of ${rosterSize()} players</span></div>
       <div class="finder lg-finder"><input type="text" id="lgFind" autocomplete="off" placeholder="Add a player to ${esc(teamName(t))}: type a name" aria-label="Add a player"><div class="suggest" id="lgSug" hidden></div></div>
@@ -1596,7 +1683,6 @@ function renderLgSug(){
   box.hidden = false;
 }
 function wireLeague(){
-  $("lgTeam").onchange = e => { ui.lt = Number(e.target.value); render(); };
   const nm = $("lgName"); nm.onchange = () => { const v = nm.value.trim().slice(0, 16); S.names = { ...(S.names||{}) }; if (v) S.names[ui.lt] = v; else delete S.names[ui.lt]; ui.wk = ui.tr = null; save(); render(); };
   const f = $("lgFind");
   f.addEventListener("input", () => { ui.lsug = 0; renderLgSug(); });
@@ -1993,6 +2079,9 @@ function wire(){
     const tr_ = e.target.closest("[data-tcr]"); if (tr_){ const id = Number(tr_.dataset.tcr), a = ui.tc.get; a.includes(id) ? a.splice(a.indexOf(id),1) : a.push(id); render(); return; }
     if (e.target.closest("#tcClear")){ ui.tc.give = []; ui.tc.get = []; render(); return; }
     if (e.target.closest("[data-tcmake]")){ const x = ui.tcEval; if (x) makeTrade(x.t, x.give, x.get); return; }
+    const tp = e.target.closest("[data-tp]"); if (tp){ const t = Number(tp.dataset.t), k = tp.dataset.tp;
+      if (k === "opp"){ S.opp = t; save(); } else if (k === "tc"){ ui.tc = { t, give: ui.tc?.give || [], get: [] }; } else ui.lt = t;
+      render(); return; }
     const tc = e.target.closest("[data-tccheck]"); if (tc){ const x = ui.tr?.list[Number(tc.dataset.tccheck)]; if (x){ ui.tc = { t: x.t, give: x.give.map(p=>p.id), get: x.get.map(p=>p.id) }; render(); $("tcSec")?.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
     const o = e.target.closest("[data-open]"); if (o){ openDrawer(Number(o.dataset.open)); return; }
     if (e.target.closest("[data-close]")){ $("helpModal").classList.remove("open"); if (S.setupDone) $("setModal").classList.remove("open"); if (!$("drawer").classList.contains("open") && !document.querySelector(".modal.open")) $("scrim").classList.remove("open"); }
