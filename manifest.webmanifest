@@ -1,8 +1,8 @@
 {
   "name": "Commissioner",
   "short_name": "Commissioner",
-  "description": "Your fantasy draft helper: players ranked by projected value and the best pick, live.",
-  "start_url": "./",
+  "description": "Draft day picks, weekly odds, pickups and trade ideas for NBA fantasy leagues.",
+  "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#120c1f",
@@ -26,5 +26,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./"
 }

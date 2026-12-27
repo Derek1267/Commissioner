@@ -12,7 +12,7 @@ Your fantasy draft helper: players ranked by projected value and the best pick, 
 | `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` | Android home-screen and installed-app icons (via `manifest.webmanifest`) |
 | `og.png` | The preview card when the link is shared (1200 × 630) |
 
-`index.html` is the NBA draft helper. Keep the icon and link-preview lines at the top of its `<head>` so the tab icon, home-screen icon and link preview keep working.
+`index.html` is the landing page people see first. `app.html` is the draft and in-season helper itself (home-screen icons open it directly). `404.html` shows for broken links; `robots.txt` and `sitemap.xml` help search engines. Keep the icon and link-preview lines at the top of each page's `<head>` so the tab icon, home-screen icon and link preview keep working.
 
 ## Data
 

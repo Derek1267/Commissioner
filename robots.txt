@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://derek1267.github.io/Commissioner/sitemap.xml
